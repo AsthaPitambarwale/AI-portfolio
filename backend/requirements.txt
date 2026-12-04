@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+python-dotenv
+requests
+pydantic
+# Only needed if DATABASE_URL points to Postgres (Neon / Supabase / Render Postgres)
+psycopg2-binary
