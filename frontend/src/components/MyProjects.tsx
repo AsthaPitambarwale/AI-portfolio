@@ -7,7 +7,6 @@ import {
   Sparkles,
   FolderCode,
   ArrowUpRight,
-  Code2,
   Search,
   X,
   BrainCircuit,
