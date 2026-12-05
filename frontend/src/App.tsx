@@ -11,6 +11,7 @@ import { Footer } from "./components/Footer";
 import { Certificates } from "./components/Certificates";
 import AIChat from "./components/AIChat";
 import AdminProjects from "./components/AdminProjects";
+import { ScrollProgress } from "./components/ScrollProgress";
 
 export default function App() {
   const [chatOpen, setChatOpen] = useState(false);
@@ -34,6 +35,7 @@ export default function App() {
         <div className="absolute bottom-[-200px] right-[-200px] w-[500px] h-[500px] bg-indigo-600 opacity-20 blur-3xl rounded-full"></div>
       </div>
 
+      <ScrollProgress />
       <Header />
       <main>
         <Hero onAskAI={() => setChatOpen(true)} />
@@ -44,7 +46,7 @@ export default function App() {
         <Certificates />
         <Contact />
       </main>
-      <Footer />
+      <Footer onAskAI={() => setChatOpen(true)} />
 
       {/* Floating chat button, available on every section */}
       {!chatOpen && (

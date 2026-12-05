@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from ..models import Project
+from ..models import Project, ProjectOverride
 from ..vector_store import vector_store
 from .chat import get_db
 
@@ -59,6 +59,62 @@ def _apply(p: Project, data: ProjectIn):
     p.demo_link = data.demo_link.strip()
     p.code_link = data.code_link.strip()
     p.featured = data.featured
+
+
+def norm_key(url: str) -> str:
+    u = (url or "").strip().lower().rstrip("/")
+    return u[:-4] if u.endswith(".git") else u
+
+
+class OverrideIn(BaseModel):
+    key: str = Field(..., min_length=1, max_length=500)  # the project's code URL (or its id)
+    visible: Optional[bool] = None  # None = default, True = show, False = hide
+    title: str = Field(default="", max_length=120)
+    description: str = Field(default="", max_length=600)
+    image: str = Field(default="", max_length=500)
+    categories: List[str] = Field(default_factory=list)  # empty = keep original categories
+
+
+def _override_out(o: ProjectOverride) -> dict:
+    return {
+        "key": o.key,
+        "visible": o.visible,
+        "title": o.title or "",
+        "description": o.description or "",
+        "image": o.image or "",
+        "categories": json.loads(o.categories) if o.categories else [],
+    }
+
+
+# NOTE: these static routes must stay above the "/{project_id}" routes
+@router.get("/overrides")
+def list_overrides(db: Session = Depends(get_db)):
+    return [_override_out(o) for o in db.query(ProjectOverride).all()]
+
+
+@router.put("/overrides", dependencies=[Depends(require_admin)])
+def save_override(data: OverrideIn, db: Session = Depends(get_db)):
+    key = norm_key(data.key)
+    o = db.query(ProjectOverride).filter(ProjectOverride.key == key).first() or ProjectOverride(key=key)
+    cats = [c for c in data.categories if c in ALLOWED_CATEGORIES]
+    o.visible = data.visible
+    o.title = data.title.strip()
+    o.description = data.description.strip()
+    o.image = data.image.strip()
+    o.categories = json.dumps(cats) if cats else ""
+    db.add(o)
+    db.commit()
+    db.refresh(o)
+    return _override_out(o)
+
+
+@router.delete("/overrides", dependencies=[Depends(require_admin)])
+def reset_override(key: str, db: Session = Depends(get_db)):
+    o = db.query(ProjectOverride).filter(ProjectOverride.key == norm_key(key)).first()
+    if o:
+        db.delete(o)
+        db.commit()
+    return {"reset": norm_key(key)}
 
 
 @router.get("")

@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, CSSProperties } from "react";
 import { Bot, Brain, Sparkles } from "lucide-react";
 import {
   SiReact, SiNodedotjs, SiExpress, SiMongodb, SiTailwindcss, SiJavascript, SiPhp, SiMysql,
@@ -8,7 +8,7 @@ import {
 } from "react-icons/si";
 import { FaCss3Alt } from "react-icons/fa";
 
-export type IconComponent = ComponentType<{ className?: string }>;
+export type IconComponent = ComponentType<{ className?: string; style?: CSSProperties }>;
 
 export const techIcons: Record<string, IconComponent> = {
   React: SiReact,

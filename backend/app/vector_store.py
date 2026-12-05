@@ -20,11 +20,26 @@ _STOP = {
     "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "is", "are", "was", "were",
     "with", "what", "which", "who", "does", "do", "did", "her", "his", "she", "he", "about",
     "me", "you", "your", "tell", "has", "have", "how", "can", "any", "at", "by", "it", "this",
+    "good", "use", "uses", "used", "using", "know", "knows", "make", "made", "work", "works", "much", "many",
 }
 
 
+def _stem(t: str) -> str:
+    """Tiny plural/-ing stemmer so 'projects' matches 'project' and 'certificates' matches 'certificate'."""
+    if len(t) > 4 and t.endswith("ies"):
+        return t[:-3] + "y"
+    if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
+        return t[:-1]
+    return t
+
+
 def _tokens(text: str) -> List[str]:
-    return [t.strip(".") for t in _TOKEN.findall(text.lower()) if t.strip(".") and t not in _STOP]
+    out = []
+    for raw in _TOKEN.findall(text.lower()):
+        t = raw.strip(".")
+        if t and t not in _STOP:
+            out.append(_stem(t))
+    return out
 
 
 class ResumeVectorStore:

@@ -1,8 +1,8 @@
-import { GITHUB_SYNC, GITHUB_USERNAME } from "../config";
+import { FEATURED_REPOS, GITHUB_SYNC, GITHUB_USERNAME } from "../config";
 import type { Category, Project } from "../types";
 import { canonicalTag } from "./techIcons";
 
-interface GitHubRepo {
+export interface GitHubRepo {
   name: string;
   full_name: string;
   html_url: string;
@@ -16,16 +16,14 @@ interface GitHubRepo {
   owner: { login: string };
 }
 
+// AI/ML is ONLY assigned when you say so: one of these GitHub topics, a FEATURED_REPOS match,
+// or by choosing it in /#admin. Words in a description never make a project "AI/ML".
 const AI_TOPICS = new Set([
-  "ai", "ai-ml", "aiml", "ml", "machine-learning", "deep-learning", "genai", "generative-ai", "llm",
-  "nlp", "rag", "computer-vision", "langchain", "openai", "tensorflow", "pytorch", "scikit-learn",
-  "data-science", "transformers", "neural-network", "cdac", "c-dac",
+  "ai-ml", "aiml", "machine-learning", "deep-learning", "genai", "generative-ai", "nlp", "computer-vision", "data-science",
 ]);
-const AI_WORDS =
-  /\b(ai|ml|llm|gpt|rag|nlp|machine learning|deep learning|neural|chatbot|classif\w*|predict\w*|computer vision|cnn|cdac|c-dac|generative)\b/i;
 const BACKEND_TOPICS = new Set(["express", "nodejs", "node", "django", "flask", "fastapi", "api", "rest-api", "backend", "laravel", "mongodb", "mysql", "postgresql"]);
 
-const CACHE_KEY = "gh-repos-v1";
+const CACHE_KEY = "gh-repos-v2";
 
 function prettify(name: string): string {
   return name
@@ -39,40 +37,33 @@ export function normalizeUrl(url: string): string {
   return (url || "").trim().toLowerCase().replace(/\/+$/, "").replace(/\.git$/, "");
 }
 
-/** Decide categories from topics, language and words in the name/description. */
+function featuredMatch(repo: Pick<GitHubRepo, "name" | "description">) {
+  const text = `${repo.name.replace(/[-_]/g, " ")} ${repo.description ?? ""}`;
+  return FEATURED_REPOS.find((f) => f.match.test(text));
+}
+
 export function categorize(repo: Pick<GitHubRepo, "name" | "description" | "language" | "topics">): Category[] {
   const topics = new Set((repo.topics ?? []).map((t) => t.toLowerCase()));
-  const text = `${repo.name.replace(/[-_]/g, " ")} ${repo.description ?? ""}`;
+  const featured = featuredMatch(repo);
+  if (featured) return [...featured.categories];
+
   const cats: Category[] = [];
-
-  const isAI =
-    [...topics].some((t) => AI_TOPICS.has(t)) ||
-    repo.language === "Jupyter Notebook" ||
-    AI_WORDS.test(text);
-  if (isAI) cats.push("AI/ML");
-
-  // Explicit topics always win - add the topic "fullstack", "frontend" or "backend" on GitHub to force it
+  if ([...topics].some((t) => AI_TOPICS.has(t))) cats.push("AI/ML");
   if (topics.has("fullstack") || topics.has("full-stack")) cats.push("Full Stack");
   if (topics.has("frontend") || topics.has("front-end")) cats.push("Frontend");
   if (topics.has("backend") || topics.has("back-end")) cats.push("Backend");
-  if (cats.some((c) => c !== "AI/ML")) return cats;
+  if (cats.length) return cats;
 
   const lang = repo.language ?? "";
-  if (isAI) {
-    // AI repos stay "AI/ML"; web-language ones are also a full stack app (model + UI)
-    if (["JavaScript", "TypeScript", "Vue", "Svelte", "HTML"].includes(lang)) cats.push("Full Stack");
-    return cats;
-  }
   const hasBackendHint = [...topics].some((t) => BACKEND_TOPICS.has(t));
-  if (["HTML", "CSS", "SCSS"].includes(lang)) cats.push("Frontend");
-  else if (["JavaScript", "TypeScript", "Vue", "Svelte"].includes(lang)) cats.push(hasBackendHint ? "Full Stack" : "Frontend");
-  else if (["Python", "PHP", "Java", "Go", "C#", "Ruby", "Kotlin"].includes(lang)) cats.push("Backend");
-  else cats.push("Full Stack");
-
-  return [...new Set(cats)];
+  if (["HTML", "CSS", "SCSS"].includes(lang)) return ["Frontend"];
+  if (["JavaScript", "TypeScript", "Vue", "Svelte"].includes(lang)) return [hasBackendHint ? "Full Stack" : "Frontend"];
+  if (["Python", "PHP", "Java", "Go", "C#", "Ruby", "Kotlin", "Blade"].includes(lang)) return ["Backend"];
+  return ["Full Stack"];
 }
 
 export function repoToProject(repo: GitHubRepo): Project {
+  const featured = featuredMatch(repo);
   const tags = [...(repo.topics ?? []), ...(repo.language ? [repo.language] : [])]
     .map(canonicalTag)
     .filter((t, i, a) => a.indexOf(t) === i)
@@ -81,18 +72,19 @@ export function repoToProject(repo: GitHubRepo): Project {
     id: `github-${repo.full_name}`,
     title: prettify(repo.name),
     description: repo.description ?? "",
-    // GitHub generates a social preview card for every repo - no screenshot needed
-    image: `https://opengraph.githubassets.com/portfolio/${repo.full_name}`,
+    image: "", // filled from the live website / GitHub card (see lib/projectImage.ts)
     tags,
     demoLink: repo.homepage?.trim() || "",
     codeLink: repo.html_url,
     categories: categorize(repo),
     source: "github",
     updatedAt: repo.pushed_at,
+    featured: !!featured,
+    autoShow: !!featured || (repo.topics ?? []).includes("portfolio"),
   };
 }
 
-/** Fetch ONE repo (used by the admin form to auto-fill fields from a pasted GitHub URL). */
+/** Fetch ONE repo (the admin page uses it to auto-fill the form from a pasted GitHub URL). */
 export async function fetchRepoFromUrl(url: string): Promise<Project> {
   const m = url.trim().match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
   if (!m) throw new Error("That doesn't look like a GitHub repo URL.");
@@ -112,8 +104,11 @@ function readCache(): { ts: number; data: GitHubRepo[] } | null {
   }
 }
 
-/** Public repos of GITHUB_USERNAME as Project objects. Never throws - returns [] on failure. */
-export async function fetchGithubProjects(): Promise<Project[]> {
+/**
+ * Public repos of GITHUB_USERNAME as Project objects. Never throws - returns [] on failure.
+ * Whether they are SHOWN is decided later (approval / overrides) in hooks/useProjects.ts.
+ */
+export async function fetchGithubProjects(opts: { forAdmin?: boolean } = {}): Promise<Project[]> {
   if (!GITHUB_SYNC.enabled) return [];
 
   const cached = readCache();
@@ -122,9 +117,7 @@ export async function fetchGithubProjects(): Promise<Project[]> {
 
   if (!repos) {
     try {
-      const res = await fetch(
-        `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=pushed`,
-      );
+      const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=pushed`);
       if (!res.ok) throw new Error(`GitHub ${res.status}`);
       repos = (await res.json()) as GitHubRepo[];
       try {
@@ -133,16 +126,16 @@ export async function fetchGithubProjects(): Promise<Project[]> {
         /* storage full / blocked - ignore */
       }
     } catch {
-      repos = cached?.data ?? null; // rate-limited or offline: fall back to stale cache
+      repos = cached?.data ?? null; // rate-limited or offline: use stale cache
     }
   }
   if (!repos) return [];
 
   const ignore = new Set(GITHUB_SYNC.ignoreRepos.map((n) => n.toLowerCase()));
   return repos
-    .filter((r) => !r.archived && (GITHUB_SYNC.includeForks || !r.fork))
-    .filter((r) => !ignore.has(r.name.toLowerCase()))
-    .filter((r) => !(r.topics ?? []).includes("no-portfolio"))
-    .filter((r) => !GITHUB_SYNC.requireTopic || (r.topics ?? []).includes(GITHUB_SYNC.requireTopic))
+    .filter((r) => !r.archived)
+    .filter((r) => opts.forAdmin || GITHUB_SYNC.includeForks || !r.fork)
+    .filter((r) => opts.forAdmin ? r.name.toLowerCase() !== GITHUB_USERNAME.toLowerCase() : !ignore.has(r.name.toLowerCase()))
+    .filter((r) => opts.forAdmin || !(r.topics ?? []).includes("no-portfolio"))
     .map(repoToProject);
 }

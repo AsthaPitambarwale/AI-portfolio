@@ -24,10 +24,7 @@ const raw: Omit<Project, "source">[] = [
     ],
     demoLink: "https://ai-powered-csv-importer-beta.vercel.app/",
     codeLink: "https://github.com/AsthaPitambarwale/AI-powered-CSV-Importer",
-    categories: [
-      "AI/ML",
-      "Full Stack"
-    ]
+    categories: ["Full Stack"]
   },
   {
     id: "curated-1",
@@ -128,10 +125,7 @@ const raw: Omit<Project, "source">[] = [
     ],
     demoLink: "#",
     codeLink: "https://github.com/AsthaPitambarwale/AI-Enhanced-Article-Processing-System",
-    categories: [
-      "AI/ML",
-      "Full Stack"
-    ]
+    categories: ["Full Stack"]
   },
   {
     id: "curated-7",
@@ -146,10 +140,7 @@ const raw: Omit<Project, "source">[] = [
     ],
     demoLink: "https://realestate-chatbot-sigma.vercel.app/",
     codeLink: "https://github.com/AsthaPitambarwale/Realestate_chatbot",
-    categories: [
-      "AI/ML",
-      "Full Stack"
-    ]
+    categories: ["Full Stack"]
   },
   {
     id: "curated-8",

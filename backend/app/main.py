@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .database import Base, SessionLocal, engine
 from .models import Resume
+from .resume_faq import build_chunks
 from .resume_seed import RESUME_CHUNKS
 from .routes import chat, projects
 from .vector_store import vector_store
@@ -32,7 +33,7 @@ def seed_resume():
     db = SessionLocal()
     try:
         db.query(Resume).delete()
-        for item in RESUME_CHUNKS:
+        for item in RESUME_CHUNKS + build_chunks():
             # items use the key "id" (older code wrongly read "section" -> KeyError on a fresh DB)
             db.add(Resume(section=item.get("id") or item.get("section", ""), content=item["content"]))
         db.commit()

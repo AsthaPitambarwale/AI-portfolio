@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { motion } from "framer-motion";
+import { Spotlight } from "./Spotlight";
 import { GraduationCap } from "lucide-react";
 import { COURSE, learningModules, type LearningModule } from "../data/learning";
 import {
@@ -24,6 +25,7 @@ export const LearningPath = () => (
   <section id="learning" className="py-20 px-4 sm:px-6 lg:px-8 bg-slate-900 text-white">
     <div className="max-w-6xl mx-auto">
       <div className="text-center mb-14">
+        <p className="text-xs tracking-[0.3em] uppercase text-indigo-400 mb-3">Currently learning</p>
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs mb-5">
           <GraduationCap className="w-4 h-4" />
           {COURSE.status}
@@ -46,9 +48,10 @@ export const LearningPath = () => (
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.45, delay: (i % 3) * 0.08 }}
-              className="group bg-slate-950/70 backdrop-blur-lg rounded-2xl border border-slate-800 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 p-5 flex flex-col"
             >
-              <div className="h-28 rounded-xl bg-slate-900 border border-slate-800 mb-4 p-2">
+              <Spotlight className="group h-full bg-slate-950/70 backdrop-blur-lg rounded-2xl border border-slate-800 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 p-5 flex flex-col">
+              {/* fixed dark "screen" so the SVG colours work in both themes */}
+              <div className="h-28 rounded-xl bg-[#0b1020] border border-indigo-500/20 mb-4 p-2">
                 <Anim />
               </div>
               <h3 className="font-semibold text-lg group-hover:text-indigo-400 transition-colors">{m.title}</h3>
@@ -60,6 +63,7 @@ export const LearningPath = () => (
                   </span>
                 ))}
               </div>
+              </Spotlight>
             </motion.div>
           );
         })}

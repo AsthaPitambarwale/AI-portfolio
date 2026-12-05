@@ -32,7 +32,7 @@ def generate_ai_response(user_question: str, db: Session) -> str:
         raise AIServiceError("The AI assistant is not configured yet.", 503)
 
     try:
-        chunks = vector_store.search(user_question, k=4)
+        chunks = vector_store.search(user_question, k=5)
     except Exception:
         logger.exception("Retrieval failed")
         raise AIServiceError("I couldn't look up the resume right now.", 500)
@@ -46,7 +46,8 @@ def generate_ai_response(user_question: str, db: Session) -> str:
 (AI/ML & Generative AI developer in training at C-DAC, and Full Stack developer).
 
 Rules:
-- Answer only using the RESUME CONTEXT below.
+- Answer only using the RESUME CONTEXT below (it may contain Question/Answer entries - use the matching Answer).
+- For general AI/ML concept questions (e.g. "what is clustering"), explain briefly using the context and link it to what Astha is learning at C-DAC.
 - Keep answers short, clear and professional (max ~5 sentences).
 - For a simple greeting, greet back and invite questions about skills, projects, or the C-DAC AI/ML course.
 - Do not invent facts. If the answer is not in the context, reply exactly:

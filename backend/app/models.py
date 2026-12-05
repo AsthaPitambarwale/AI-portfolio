@@ -34,3 +34,21 @@ class Project(Base):
     code_link = Column(String, default="")
     featured = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), default=_now)
+
+
+class ProjectOverride(Base):
+    """
+    Edits to projects that live OUTSIDE the database (your curated list and GitHub repos).
+    `key` is the normalized code URL. Any non-empty field replaces the original value.
+    """
+
+    __tablename__ = "project_overrides"
+
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String, unique=True, index=True, nullable=False)
+    # None = default behaviour, True = force show, False = force hide
+    visible = Column(Boolean, nullable=True)
+    title = Column(String, default="")
+    description = Column(Text, default="")
+    image = Column(String, default="")
+    categories = Column(Text, default="")  # JSON list, empty string = keep original

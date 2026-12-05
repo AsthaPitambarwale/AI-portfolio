@@ -12,4 +12,6 @@ export interface Project {
   source: "curated" | "form" | "github";
   featured?: boolean;
   updatedAt?: string;
+  /** GitHub repos only: true when it should be shown without admin approval (featured repo / topic "portfolio") */
+  autoShow?: boolean;
 }

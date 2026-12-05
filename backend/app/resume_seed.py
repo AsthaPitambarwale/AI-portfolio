@@ -100,7 +100,7 @@ Libraries & Tools: Pandas, NumPy, Chart.js.
 "id": "projects",
 "content": """
 Projects are grouped into categories: AI/ML & GenAI, Full Stack, Frontend and Backend.
-AI-powered projects: AI CSV Importer, AI Article Processing System, Real Estate AI Chatbot and this AI portfolio assistant (RAG chatbot).
+AI/ML projects: a Music Clustering machine learning project and a Hospital Adverse Outcome data analysis project. AI-powered full stack apps: AI CSV Importer, AI Article Processing System, Real Estate AI Chatbot and this AI portfolio assistant (RAG chatbot).
 All projects:
 AI CSV Importer,
 AI Article Processing System,
@@ -143,7 +143,7 @@ generate summaries, compare areas, and visualize trends.
 "id": "project_ticket",
 "content": """
 Ticket Booking Backend System:
-Built secure REST APIs using Django.
+Built secure REST APIs using Node.js, Express and MongoDB.
 Implemented authentication and booking logic.
 Designed for real-time ticket management.
 """
@@ -173,6 +173,22 @@ Helps users track expenses and manage finances visually.
 AI Portfolio Assistant (this chatbot):
 A Retrieval Augmented Generation (RAG) chatbot built with FastAPI, SQLAlchemy and OpenRouter LLMs.
 It retrieves the most relevant resume chunks and answers visitor questions strictly from them.
+"""
+},
+
+{
+"id": "project_music_clustering",
+"content": """
+Music Clustering (Machine Learning):
+An unsupervised machine learning project that groups music tracks into clusters.
+"""
+},
+
+{
+"id": "project_hospital_outcome",
+"content": """
+Adverse Outcome Hospital (data analysis, listed under AI/ML projects):
+A data analysis project on adverse outcomes in hospital data.
 """
 },
 

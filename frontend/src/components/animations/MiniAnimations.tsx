@@ -142,3 +142,76 @@ export function CycleAnimation() {
     </Frame>
   );
 }
+
+/** Machine Learning: K-Means clustering - centroids move to the centre of each colour group. */
+export function KMeansAnimation() {
+  const reduced = usePrefersReducedMotion();
+  const groups = [
+    { c: [30, 26], color: "#818cf8", start: [58, 44], dots: [[-8, -4], [2, -9], [9, 3], [-3, 8], [11, -5]] },
+    { c: [90, 28], color: "#f0abfc", start: [62, 40], dots: [[-9, 2], [4, -8], [8, 6], [-4, 9], [-10, -6]] },
+    { c: [60, 58], color: "#67e8f9", start: [64, 38], dots: [[-10, -2], [-2, 7], [9, 4], [5, -8], [-7, 8]] },
+  ];
+  return (
+    <Frame label="K-Means clustering: centroids moving to cluster centres">
+      {groups.map((g, gi) => (
+        <g key={gi}>
+          {g.dots.map(([dx, dy], i) => (
+            <circle key={i} cx={g.c[0] + dx} cy={g.c[1] + dy} r="2.6" fill={g.color} fillOpacity="0.85" />
+          ))}
+          <circle cx={g.start[0]} cy={g.start[1]} r="4.6" fill="none" stroke={g.color} strokeWidth="1.8">
+            {!reduced && (
+              <>
+                <animate attributeName="cx" values={`${g.start[0]};${g.c[0]};${g.c[0]};${g.start[0]}`} keyTimes="0;0.4;0.85;1" dur="5s" repeatCount="indefinite" />
+                <animate attributeName="cy" values={`${g.start[1]};${g.c[1]};${g.c[1]};${g.start[1]}`} keyTimes="0;0.4;0.85;1" dur="5s" repeatCount="indefinite" />
+              </>
+            )}
+          </circle>
+        </g>
+      ))}
+    </Frame>
+  );
+}
+
+/** Deep Learning: gradient descent - a ball rolls down the loss curve to the minimum. */
+export function GradientDescentAnimation() {
+  const reduced = usePrefersReducedMotion();
+  const path = "M10 14 Q60 98 110 14";
+  return (
+    <Frame label="Gradient descent: a point rolling down the loss curve">
+      <path d={path} fill="none" stroke={STROKE} strokeWidth="1.6" />
+      <circle cx="60" cy="53" r="2" fill={STROKE} fillOpacity="0.5" />
+      <circle r="5" fill={ACCENT} cx={reduced ? 60 : 0} cy={reduced ? 53 : 0}>
+        {!reduced && (
+          <animateMotion dur="4s" repeatCount="indefinite" path={path} keyPoints="0;0.5;0.5;0" keyTimes="0;0.55;0.9;1" calcMode="spline" keySplines="0.4 0 0.8 1;0 0 1 1;0 0 1 1" />
+        )}
+      </circle>
+      <text x="60" y="76" textAnchor="middle" fontSize="7" fill="#94a3b8" fontFamily="system-ui, sans-serif">minimise loss</text>
+    </Frame>
+  );
+}
+
+/** Deep Learning: a single neuron (perceptron) - inputs are weighted, summed and activated. */
+export function PerceptronAnimation() {
+  const reduced = usePrefersReducedMotion();
+  const inputs = [18, 40, 62];
+  return (
+    <Frame label="A single neuron receiving weighted inputs">
+      {inputs.map((y, i) => (
+        <g key={y}>
+          <line x1="16" y1={y} x2="72" y2="40" stroke={STROKE} strokeOpacity="0.45" strokeWidth={1 + i * 0.7} />
+          <circle cx="16" cy={y} r="4" fill="#818cf8" />
+          {!reduced && (
+            <circle r="2.4" fill={ACCENT}>
+              <animateMotion dur="2s" begin={`${i * 0.4}s`} repeatCount="indefinite" path={`M16 ${y} L72 40`} />
+            </circle>
+          )}
+        </g>
+      ))}
+      <circle cx="76" cy="40" r="9" fill="#6366f1" fillOpacity="0.35" stroke={ACCENT} strokeWidth="1.6">
+        {!reduced && <animate attributeName="r" values="8;11;8" dur="2s" repeatCount="indefinite" />}
+      </circle>
+      <line x1="86" y1="40" x2="108" y2="40" stroke={ACCENT} strokeWidth="1.6" />
+      <text x="76" y="43" textAnchor="middle" fontSize="8" fill="#e2e8f0" fontFamily="system-ui, sans-serif">Σ</text>
+    </Frame>
+  );
+}

@@ -2,11 +2,14 @@ import {
   Instagram,
   Github,
   Linkedin,
-  Youtube,
   Download,
   Bot,
+  ArrowDown,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { CountUp } from "./CountUp";
+import { HeroBackdrop } from "./HeroBackdrop";
+import { learningModules } from "../data/learning";
 
 const ROLES = ["AI / ML Developer", "Generative AI Engineer", "Full Stack Developer"];
 
@@ -32,10 +35,6 @@ export const Hero = ({ onAskAI }: { onAskAI: () => void }) => {
       Icon: Linkedin,
       url: "https://www.linkedin.com/in/astha-pitambarwale-a32028316/",
     },
-    {
-      Icon: Youtube,
-      url: "https://www.youtube.com/channel/yourchannel",
-    },
   ];
 
   return (
@@ -43,6 +42,9 @@ export const Hero = ({ onAskAI }: { onAskAI: () => void }) => {
       id="home"
       className="relative overflow-hidden py-24 px-4 sm:px-6 lg:px-8 bg-slate-950 text-white"
     >
+      {/* Scattered ML / DL / NLP animations */}
+      <HeroBackdrop />
+
       {/* Animated Glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[550px] h-[550px] rounded-full bg-purple-600/20 blur-[140px] animate-pulse" />
@@ -116,26 +118,25 @@ export const Hero = ({ onAskAI }: { onAskAI: () => void }) => {
           {/* Buttons */}
           <div className="flex flex-col sm:flex-row justify-center gap-5">
             <a
-              href="https://drive.google.com/file/d/1Jl3WdEbiEqgoGmdGUMoAMZrOirLkeanT/view?usp=drive_link"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="public/assets/Astha_Pitambarwale_Resume.pdf"
+              download="Astha_Pitambarwale_Resume.pdf"
               className="
-                flex items-center justify-center gap-2
-                px-8 py-4
-                rounded-full
-                font-semibold
-                text-white
-                bg-gradient-to-r
-                from-purple-600
-                via-indigo-600
-                to-purple-600
-                bg-[length:200%]
-                animate-gradient
-                shadow-[0_0_35px_rgba(99,102,241,0.45)]
-                hover:shadow-[0_0_50px_rgba(99,102,241,0.8)]
-                hover:scale-105
-                transition-all duration-300
-              "
+    flex items-center justify-center gap-2
+    px-8 py-4
+    rounded-full
+    font-semibold
+    text-white
+    bg-gradient-to-r
+    from-purple-600
+    via-indigo-600
+    to-purple-600
+    bg-[length:200%]
+    animate-gradient
+    shadow-[0_0_35px_rgba(99,102,241,0.45)]
+    hover:shadow-[0_0_50px_rgba(99,102,241,0.8)]
+    hover:scale-105
+    transition-all duration-300
+  "
             >
               <Download className="w-5 h-5" />
               Download CV
@@ -161,6 +162,35 @@ export const Hero = ({ onAskAI }: { onAskAI: () => void }) => {
               Ask My AI Agent
             </button>
           </div>
+
+          {/* Stats */}
+          <div className="mt-14 grid grid-cols-3 gap-3 sm:gap-5 max-w-xl mx-auto">
+            {[
+              { n: 20, s: "+", label: "Projects built" },
+              { n: learningModules.length, s: "", label: "AI/ML modules" },
+              { n: 8, s: "", label: "Certificates" },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-md py-4 px-2">
+                <div className="text-2xl sm:text-3xl font-bold text-gradient">
+                  <CountUp to={stat.n} suffix={stat.s} />
+                </div>
+                <div className="text-[11px] sm:text-xs text-slate-500 mt-1">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Tech strip */}
+          <div className="mt-8 flex flex-wrap justify-center gap-2">
+            {["Python", "scikit-learn", "TensorFlow", "PyTorch", "LLMs & RAG", "FastAPI", "React", "Node.js"].map((t) => (
+              <span key={t} className="text-[11px] px-3 py-1 rounded-full border border-slate-800 bg-slate-900/60 text-slate-400">
+                {t}
+              </span>
+            ))}
+          </div>
+
+          <a href="#about" aria-label="Scroll down" className="inline-block mt-10 text-slate-500 hover:text-indigo-400 transition-colors animate-bounce">
+            <ArrowDown className="w-5 h-5" />
+          </a>
         </div>
       </div>
 
