@@ -2,32 +2,52 @@
 
 # 🚀 AI Portfolio Assistant
 
-\<h3 align="center">Your Professional Journey, Powered by AI.\</h3>
+### Your Career. Your Projects. One Intelligent AI.
 
-\<p align="center">   An intelligent developer portfolio that transforms the traditional recruiter experience into an interactive AI-powered conversation. \</p>
+An AI-powered digital identity that lets recruiters **explore, interact and discover** my technical journey through intelligent conversations.
 
-\<p align="center">   \<a href="[https://ai-portfolio-ruddy-nu.vercel.app/](https://ai-portfolio-ruddy-nu.vercel.app/)">     \<img src="[https://img.shields.io/badge/EXPLORE_LIVE_PORTFOLIO-7C3AED?style=for-the-badge&logo=vercel&logoColor=white](https://img.shields.io/badge/EXPLORE_LIVE_PORTFOLIO-7C3AED?style=for-the-badge\&logo=vercel\&logoColor=white)" alt="Explore Live Portfolio"/>   \</a>   \<a href="[https://github.com/AsthaPitambarwale/AI-portfolio](https://github.com/AsthaPitambarwale/AI-portfolio)">     \<img src="[https://img.shields.io/badge/VIEW_SOURCE_CODE-24292F?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/VIEW_SOURCE_CODE-24292F?style=for-the-badge\&logo=github\&logoColor=white)" alt="View Source Code"/>   \</a> \</p>
+<p align="center">
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Generative_AI-RAG-8B5CF6?style=flat-square](https://img.shields.io/badge/Generative_AI-RAG-8B5CF6?style=flat-square)" alt="Generative AI"/>   \<img src="[https://img.shields.io/badge/Frontend-React\_&\_TypeScript-3178C6?style=flat-square](https://img.shields.io/badge/Frontend-React_&_TypeScript-3178C6?style=flat-square)" alt="React TypeScript"/>   \<img src="[https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square)" alt="FastAPI"/>   \<img src="[https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat-square](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat-square)" alt="PostgreSQL"/>   \<img src="[https://img.shields.io/badge/Integration-GitHub_API-181717?style=flat-square&logo=github](https://img.shields.io/badge/Integration-GitHub_API-181717?style=flat-square\&logo=github)" alt="GitHub API"/> \</p>
+[![Live Demo](https://img.shields.io/badge/🌐_EXPLORE_LIVE_DEMO-7C3AED?style=for-the-badge)](https://ai-portfolio-ruddy-nu.vercel.app/)
+[![Source Code](https://img.shields.io/badge/⌘_VIEW_SOURCE_CODE-21262D?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AsthaPitambarwale/AI-portfolio)
+
+</p>
+
+<p align="center">
+
+![Generative AI](https://img.shields.io/badge/GENERATIVE_AI-8B5CF6?style=flat-square)
+![RAG](https://img.shields.io/badge/RAG_&_BM25-06B6D4?style=flat-square)
+![React](https://img.shields.io/badge/REACT-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TYPESCRIPT-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/PYTHON-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FASTAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/POSTGRESQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+
+</p>
 
 ---
 
-### 💡 Beyond a Traditional Portfolio
+## 💡 Beyond a Traditional Portfolio
 
-What if recruiters could interview your portfolio before interviewing you?
+**What if recruiters could interview your portfolio before interviewing you?**
 
-This project combines **Generative AI, Retrieval-Augmented Generation (RAG), and full-stack engineering** to create an intelligent assistant that helps recruiters discover my skills, projects, technical expertise, and learning journey through natural-language conversations.
+Traditional portfolios display information. This project makes that information interactive.
+
+AI Portfolio Assistant combines **Generative AI, Retrieval-Augmented Generation (RAG), BM25 retrieval and full-stack engineering** to help recruiters discover my skills, projects, technical expertise and learning journey through natural-language conversations.
+
+### ⚡ What makes it intelligent?
+
+- 🤖 AI-powered recruiter conversations
+- 🧠 BM25-based portfolio information retrieval
+- 🔄 Automated GitHub repository discovery
+- 🗂️ Dynamic project management dashboard
+- 🗄️ Database-backed portfolio information
+- 🌐 Full-stack application deployment
+
+<p align="center">
 
 **Explore. Ask. Discover.**
 
-
-<p align="center">
-  <a href="https://ai-portfolio-ruddy-nu.vercel.app/">
-    <img src="https://img.shields.io/badge/🌐_Live_Demo-Visit_Portfolio-7C3AED?style=for-the-badge" alt="Live Portfolio"/>
-  </a>
-  <a href="https://github.com/AsthaPitambarwale/AI-portfolio">
-    <img src="https://img.shields.io/badge/💻_Source_Code-GitHub-181717?style=for-the-badge&logo=github" alt="GitHub"/>
-  </a>
 </p>
 
 ---
