@@ -1,7 +1,5 @@
 # 🚀 AI Portfolio Assistant | Intelligent Developer Portfolio
 
-# 🚀 AI Portfolio Assistant
-
 ### Your Career. Your Projects. One Intelligent AI.
 
 An AI-powered digital identity that lets recruiters **explore, interact and discover** my technical journey through intelligent conversations.
