@@ -52,19 +52,21 @@ export const Header = () => {
   return (
     <header className="sticky top-4 z-50 px-3 sm:px-6">
       <div
-        className={`max-w-5xl mx-auto border backdrop-blur-xl transition-all duration-300 ${
-          isMenuOpen ? "rounded-3xl" : "rounded-full"
-        } ${
-          scrolled
+        className={`max-w-5xl mx-auto border backdrop-blur-xl transition-all duration-300 ${isMenuOpen ? "rounded-3xl" : "rounded-full"
+          } ${scrolled
             ? "bg-slate-950/85 border-indigo-500/30 shadow-xl shadow-indigo-950/20"
             : "bg-slate-950/60 border-indigo-500/20"
-        }`}
+          }`}
       >
         <div className="flex items-center justify-between h-16 pl-3 pr-2 sm:pl-5 sm:pr-3">
           {/* Logo */}
           <a href="#home" className="flex items-center gap-3 group" aria-label="Astha Pitambarwale - home">
-            <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-900/40 group-hover:rotate-6 transition-transform">
-              <span className="text-white font-bold text-sm">A</span>
+            <span className="w-9 h-9 rounded-xl to-indigo-600 p-0.5 flex items-center justify-center shadow-lg shadow-indigo-900/40 group-hover:rotate-6 transition-transform overflow-hidden">
+              <img
+                src="public/assets/profile.png"
+                alt="Astha Pitambarwale"
+                className="w-full h-full object-cover rounded-[10px]"
+              />
             </span>
             <span className="leading-tight hidden sm:block">
               <span className="block text-sm font-semibold text-white">Astha Pitambarwale</span>
@@ -80,9 +82,8 @@ export const Header = () => {
                 <a
                   key={id}
                   href={`#${id}`}
-                  className={`relative px-4 py-2 text-xs font-medium rounded-full transition-colors ${
-                    isActive ? "" : "text-slate-400 hover:text-indigo-400"
-                  }`}
+                  className={`relative px-4 py-2 text-xs font-medium rounded-full transition-colors ${isActive ? "" : "text-slate-400 hover:text-indigo-400"
+                    }`}
                   style={isActive ? { color: "#fff" } : undefined}
                 >
                   {isActive && (
@@ -137,11 +138,10 @@ export const Header = () => {
                   key={id}
                   href={`#${id}`}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`px-4 py-3 text-sm rounded-xl border transition-all ${
-                    id === active
+                  className={`px-4 py-3 text-sm rounded-xl border transition-all ${id === active
                       ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-400"
                       : "border-slate-800 bg-slate-900/60 text-slate-300 hover:border-indigo-500/40"
-                  }`}
+                    }`}
                 >
                   {label}
                 </a>
