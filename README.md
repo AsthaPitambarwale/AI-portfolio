@@ -1,10 +1,15 @@
 # 🚀 AI Portfolio Assistant | Intelligent Developer Portfolio
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/AI-Portfolio-8B5CF6?style=for-the-badge&logo=openai&logoColor=white](https://img.shields.io/badge/AI-Portfolio-8B5CF6?style=for-the-badge\&logo=openai\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Generative_AI-RAG-06B6D4?style=for-the-badge](https://img.shields.io/badge/Generative_AI-RAG-06B6D4?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/React-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/React-TypeScript-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" /> \</p>
+\<p align="center">   \<img src="[https://img.shields.io/badge/AI-Portfolio-8B5CF6?style=for-the-badge&logo=openai&logoColor=white](https://img.shields.io/badge/AI-Portfolio-8B5CF6?style=for-the-badge\&logo=openai\&logoColor=white)" alt="AI Portfolio" />   \<img src="[https://img.shields.io/badge/Generative_AI-RAG-06B6D4?style=for-the-badge](https://img.shields.io/badge/Generative_AI-RAG-06B6D4?style=for-the-badge)" alt="Generative AI RAG" />   \<img src="[https://img.shields.io/badge/React-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/React-TypeScript-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)" alt="React TypeScript" />   \<img src="[https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge\&logo=fastapi\&logoColor=white)" alt="FastAPI Python" /> \</p>
 
 \<h3 align="center">An AI-powered portfolio that lets recruiters discover my technical journey through conversation.\</h3>
 
-\<p align="center">   \<a href="[https://ai-portfolio-ruddy-nu.vercel.app/](https://ai-portfolio-ruddy-nu.vercel.app/)">\<b>🌐 Live Portfolio\</b>\</a> •   \<a href="[https://github.com/AsthaPitambarwale/AI-portfolio](https://github.com/AsthaPitambarwale/AI-portfolio)">\<b>💻 Source Code\</b>\</a> \</p>
+\<p align="center">
+&#x20; \<a href="[https://ai-portfolio-ruddy-nu.vercel.app/](https://ai-portfolio-ruddy-nu.vercel.app/)">\<b>🌐 Live Portfolio\</b>\</a>
+&#x20; \&nbsp; • \&nbsp;
+&#x20; \<a href="[https://github.com/AsthaPitambarwale/AI-portfolio](https://github.com/AsthaPitambarwale/AI-portfolio)">\<b>💻 Source Code\</b>\</a>
+\</p>
+
 
 ---
 
