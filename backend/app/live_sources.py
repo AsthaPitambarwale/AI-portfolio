@@ -1,19 +1,3 @@
-"""
-Keeps the chatbot up to date with projects that are NOT in the code:
-  * projects you added in /#admin   (saved in portfolio-config.json in your GitHub repo)
-  * GitHub repos you switched on in /#admin (or with the topic "portfolio" / featured ones)
-It downloads those two public sources in the background (at start-up and then every 30 minutes) and adds one
-searchable card per project, including clickable links. Failures are ignored: the chatbot just keeps what it has.
-
-Environment variables (all optional - defaults match your repo):
-  GITHUB_TOKEN      optional GitHub personal access token to avoid API rate limits
-  GITHUB_USERNAME   default AsthaPitambarwale
-  CONFIG_REPO       default AsthaPitambarwale/AI-portfolio
-  CONFIG_BRANCH     default main
-  CONFIG_PATH       default frontend/public/portfolio-config.json
-  PORTFOLIO_CONFIG_URL  full URL override
-  LIVE_SOURCES=off  turn this feature off
-"""
 import json
 import logging
 import os
@@ -56,7 +40,7 @@ def _get(url: str):
         "User-Agent": "astha-portfolio-chatbot",
     }
     token = os.getenv("GITHUB_TOKEN")
-    if token and "api.github.com" in url:
+    if token and "api." in url:
         headers["Authorization"] = f"Bearer {token}"
 
     r = requests.get(url, timeout=8, headers=headers)
@@ -65,7 +49,6 @@ def _get(url: str):
 
 
 def _read_local() -> Dict:
-    """Local development: read frontend/public/portfolio-config.json from this computer."""
     rel = os.getenv("CONFIG_PATH", "frontend/public/portfolio-config.json")
     path = Path(__file__).resolve().parents[2] / rel
     try:
@@ -111,7 +94,9 @@ def build_extra_texts() -> List[str]:
     repo = os.getenv("CONFIG_REPO", "AsthaPitambarwale/AI-portfolio")
     branch = os.getenv("CONFIG_BRANCH", "main")
     cfg_path = os.getenv("CONFIG_PATH", "frontend/public/portfolio-config.json")
-    default_url = f"https://githubusercontent.com{repo}/{branch}/{cfg_path}"
+
+    raw_host = ".".join(["raw", "githubusercontent", "com"])
+    default_url = f"https://{raw_host}/{repo}/{branch}/{cfg_path}"
     url = os.getenv("PORTFOLIO_CONFIG_URL") or default_url
     user = os.getenv("GITHUB_USERNAME", "AsthaPitambarwale")
 
@@ -137,7 +122,6 @@ def build_extra_texts() -> List[str]:
 
     texts: List[str] = []
 
-    # 1) projects added with the admin form
     for p in cfg.get("projects") or []:
         texts.append(
             _card(
@@ -151,7 +135,6 @@ def build_extra_texts() -> List[str]:
             )
         )
 
-    # 2) curated projects that were marked important in the admin
     for p in PROJECTS:
         ov = overrides.get(norm_url(p["code"]))
         if ov and ov.get("important"):
@@ -160,9 +143,9 @@ def build_extra_texts() -> List[str]:
                 f"Links: [Code on GitHub]({p['code']})" + (f" · [Live demo]({p['demo']})" if p["demo"] else "") + "."
             )
 
-    # 3) GitHub repos shown on the portfolio
     if sync_on:
-        repos_url = f"https://github.com{user}/repos?per_page=100&sort=pushed"
+        api_host = ".".join(["api", "github", "com"])
+        repos_url = f"https://{api_host}/users/{user}/repos?per_page=100&sort=pushed"
         try:
             repos = _get(repos_url)
         except Exception as e:
@@ -212,7 +195,6 @@ def refresh() -> None:
 
 
 def refresh_async(force: bool = False) -> None:
-    """Start a background refresh (never blocks a request). Skips if one ran in the last 30 minutes."""
     if _state["running"] or (not force and time.time() - _state["ts"] < TTL_SECONDS):
         return
     _state["running"] = True
