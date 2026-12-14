@@ -118,25 +118,26 @@ export const Hero = ({ onAskAI }: { onAskAI: () => void }) => {
           {/* Buttons */}
           <div className="flex flex-col sm:flex-row justify-center gap-5">
             <a
-              href="public/assets/Astha_Pitambarwale_Resume.pdf"
-              download="Astha_Pitambarwale_Resume.pdf"
+              href="https://drive.google.com/file/d/1Jl3WdEbiEqgoGmdGUMoAMZrOirLkeanT/view?usp=drive_link"
+              target="_blank"
+              rel="noopener noreferrer"
               className="
-    flex items-center justify-center gap-2
-    px-8 py-4
-    rounded-full
-    font-semibold
-    text-white
-    bg-gradient-to-r
-    from-purple-600
-    via-indigo-600
-    to-purple-600
-    bg-[length:200%]
-    animate-gradient
-    shadow-[0_0_35px_rgba(99,102,241,0.45)]
-    hover:shadow-[0_0_50px_rgba(99,102,241,0.8)]
-    hover:scale-105
-    transition-all duration-300
-  "
+                flex items-center justify-center gap-2
+                px-8 py-4
+                rounded-full
+                font-semibold
+                text-white
+                bg-gradient-to-r
+                from-purple-600
+                via-indigo-600
+                to-purple-600
+                bg-[length:200%]
+                animate-gradient
+                shadow-[0_0_35px_rgba(99,102,241,0.45)]
+                hover:shadow-[0_0_50px_rgba(99,102,241,0.8)]
+                hover:scale-105
+                transition-all duration-300
+              "
             >
               <Download className="w-5 h-5" />
               Download CV

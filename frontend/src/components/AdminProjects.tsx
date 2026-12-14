@@ -1,14 +1,28 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, Eye, EyeOff, Github, Loader2, Pencil, RotateCcw, Search, Trash2 } from "lucide-react";
-import { API_URL } from "../config";
-import { applyOverride, isVisible, loadEverything, projectKey, type Override } from "../hooks/useProjects";
-import { fetchRepoFromUrl } from "../lib/githubProjects";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, Check, Download, Eye, EyeOff, Github, ImagePlus, Loader2, Pencil, RefreshCw, RotateCcw, Search, Settings, Star, Trash2 } from "lucide-react";
+import { CONFIG_FILE } from "../config";
+import { applyOverride, isVisible, loadAllRaw, projectKey, type Override } from "../hooks/useProjects";
+import { clearGithubCache, fetchRepoFromUrl } from "../lib/githubProjects";
+import { prepareImage, type StagedImage } from "../lib/imageUpload";
+import {
+  EMPTY_CONFIG,
+  listRepoImages,
+  publishToRepo,
+  rawImageUrl,
+  readConfigFromRepo,
+  verifyLive,
+  type OverrideData,
+  type PortfolioConfig,
+  type RepoTarget,
+} from "../lib/portfolioConfig";
 import type { Category, Project } from "../types";
 
 const CATEGORIES: Category[] = ["AI/ML", "Full Stack", "Frontend", "Backend"];
 const LABEL: Record<Category, string> = { "AI/ML": "AI / ML", "Full Stack": "Full Stack", Frontend: "Frontend", Backend: "Backend" };
-const KEY_STORE = "portfolio-admin-key";
 const SOURCE_LABEL: Record<Project["source"], string> = { curated: "Curated", github: "GitHub", form: "Added here" };
+
+const TOKEN_KEY = "portfolio-admin-gh-token";
+const TARGET_KEY = "portfolio-admin-target";
 
 interface FormState {
   title: string;
@@ -18,9 +32,9 @@ interface FormState {
   demoLink: string;
   codeLink: string;
   categories: Category[];
-  featured: boolean;
+  important: boolean;
 }
-const EMPTY: FormState = { title: "", description: "", image: "", tags: "", demoLink: "", codeLink: "", categories: ["AI/ML"], featured: false };
+const EMPTY: FormState = { title: "", description: "", image: "", tags: "", demoLink: "", codeLink: "", categories: ["AI/ML"], important: false };
 
 interface Draft {
   title: string;
@@ -31,121 +45,304 @@ interface Draft {
 const field =
   "w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition-all";
 
+function loadTarget(): RepoTarget {
+  try {
+    const raw = localStorage.getItem(TARGET_KEY);
+    if (raw) return { ...CONFIG_FILE, ...(JSON.parse(raw) as Partial<RepoTarget>) };
+  } catch {
+    /* ignore */
+  }
+  return { ...CONFIG_FILE };
+}
+
+const blankOverride = (): OverrideData => ({ visible: null, important: null, title: "", description: "", image: "", categories: [] });
+
+// ====================================================================================== image picker
+interface PickerProps {
+  value: string;
+  onChange: (v: string) => void;
+  staged: Record<string, StagedImage>;
+  onStage: (img: StagedImage) => void;
+  repoImages: string[];
+  onError: (msg: string) => void;
+}
+
+function ImagePicker({ value, onChange, staged, onStage, repoImages, onError }: PickerProps) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [working, setWorking] = useState(false);
+  const [broken, setBroken] = useState(false);
+
+  useEffect(() => setBroken(false), [value]);
+
+  const pick = async (file?: File) => {
+    if (!file) return;
+    setWorking(true);
+    try {
+      const img = await prepareImage(file);
+      onStage(img);
+      onChange(img.publicPath);
+    } catch (e) {
+      onError(e instanceof Error ? e.message : "Could not use that image.");
+    } finally {
+      setWorking(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const src = staged[value]?.dataUrl ?? (value.startsWith("/assets/") ? (broken ? rawImageUrl(value) : value) : value);
+  const hasPreview = value && value !== "live";
+
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+      <p className="text-xs text-slate-400">Project image</p>
+      <div className="flex gap-4 items-start">
+        <div className="w-32 h-20 shrink-0 rounded-lg overflow-hidden border border-slate-800 bg-slate-900 flex items-center justify-center text-[10px] text-slate-500 text-center p-1">
+          {hasPreview ? (
+            <img src={src} alt="preview" className="w-full h-full object-cover" onError={() => !broken && value.startsWith("/assets/") && setBroken(true)} />
+          ) : value === "live" ? (
+            "Live-site screenshot"
+          ) : (
+            "Automatic (live site or GitHub card)"
+          )}
+        </div>
+        <div className="flex-1 min-w-0 space-y-2">
+          <input className={field} placeholder="Paste an image link (https://…)" value={value === "live" || value.startsWith("/assets/") ? "" : value} onChange={(e) => onChange(e.target.value)} />
+          <div className="flex flex-wrap gap-2">
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+            <button type="button" onClick={() => fileRef.current?.click()} disabled={working} className="px-3 py-2 rounded-lg text-xs border border-indigo-500/50 text-indigo-300 hover:bg-indigo-500/10 inline-flex items-center gap-1.5">
+              {working ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />} Upload from computer
+            </button>
+            <button type="button" onClick={() => onChange("live")} className="px-3 py-2 rounded-lg text-xs border border-slate-700 text-slate-300 hover:border-indigo-500">Use live-site screenshot</button>
+            <button type="button" onClick={() => onChange("")} className="px-3 py-2 rounded-lg text-xs border border-slate-700 text-slate-400 hover:border-red-500/60">Automatic</button>
+          </div>
+          {repoImages.length > 0 && (
+            <select className={`${field} py-2`} value={repoImages.includes(value) ? value : ""} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="Pick an image already in your repo">
+              <option value="">…or pick an image already in your repo folder ({repoImages.length})</option>
+              {repoImages.map((i) => (
+                <option key={i} value={i}>{i.replace("/assets/projects/", "")}</option>
+              ))}
+            </select>
+          )}
+          {staged[value] && (
+            <p className="text-[11px] text-amber-400">
+              New image ({Math.round(staged[value].bytes / 1024)} KB) - it is added to your repo when you press “Publish to GitHub”.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ====================================================================================== page
 export default function AdminProjects() {
-  const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem(KEY_STORE) ?? "");
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY) ?? "");
+  const [remember, setRemember] = useState(() => !!localStorage.getItem(TOKEN_KEY));
+  const [target, setTarget] = useState<RepoTarget>(loadTarget);
+  const [showSettings, setShowSettings] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [tab, setTab] = useState<"manage" | "add">("manage");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  // manage tab
-  const [items, setItems] = useState<Project[]>([]);
-  const [overrides, setOverrides] = useState<Record<string, Override>>({});
+  const [cfg, setCfg] = useState<PortfolioConfig>(EMPTY_CONFIG);
+  const [saved, setSaved] = useState(JSON.stringify(EMPTY_CONFIG));
+  const [loadedAt, setLoadedAt] = useState("");
+  const dirty = JSON.stringify(cfg) !== saved;
+
+  const [staged, setStaged] = useState<Record<string, StagedImage>>({});
+  const [repoImages, setRepoImages] = useState<string[]>([]);
+  const [raw, setRaw] = useState<Project[]>([]);
   const [loadingList, setLoadingList] = useState(false);
+  const [syncInfo, setSyncInfo] = useState("");
+  const [userInput, setUserInput] = useState("");
+  const [reloadTick, setReloadTick] = useState(0);
+
   const [search, setSearch] = useState("");
-  const [view, setView] = useState<"all" | "shown" | "hidden">("all");
+  const [view, setView] = useState<"all" | "shown" | "hidden" | "important">("all");
   const [source, setSource] = useState<"all" | Project["source"]>("all");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>({ title: "", description: "", image: "" });
 
-  // add tab
   const [form, setForm] = useState<FormState>(EMPTY);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [ghUrl, setGhUrl] = useState("");
 
-  const say = (ok: boolean, text: string) => setMsg({ ok, text });
-  const headers = useCallback(() => ({ "Content-Type": "application/json", "X-Admin-Key": adminKey }), [adminKey]);
+  const [commitUrl, setCommitUrl] = useState("");
+  const [live, setLive] = useState<{ updatedAt: string; raw: boolean; deployed: boolean; tries: number } | null>(null);
 
-  const reload = useCallback(async () => {
+  const say = (ok: boolean, text: string) => setMsg({ ok, text });
+  const stage = (img: StagedImage) => setStaged((s) => ({ ...s, [img.publicPath]: img }));
+
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
+
+  const lastTick = useRef(0);
+
+  // rebuild the full project list when added projects / sync settings change, or on "Sync now"
+  useEffect(() => {
+    if (!unlocked) return;
+    let cancelled = false;
     setLoadingList(true);
-    const { all, overrides: ovs } = await loadEverything();
-    setItems(all);
-    setOverrides(Object.fromEntries(ovs.map((o) => [o.key, o])));
-    setLoadingList(false);
-  }, []);
+    loadAllRaw(cfg.projects, cfg.settings, reloadTick > 0 && reloadTick !== lastTick.current).then((all) => {
+      if (cancelled) return;
+      lastTick.current = reloadTick;
+      setRaw(all);
+      setLoadingList(false);
+      const gh = all.filter((p) => p.source === "github");
+      const fresh = cfg.knownRepos.length ? gh.filter((p) => !cfg.knownRepos.includes(projectKey(p))).length : 0;
+      setSyncInfo(cfg.settings.githubSync ? `${gh.length} GitHub repos found${fresh ? ` · ${fresh} new since your last publish` : ""}` : "GitHub sync is off");
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unlocked, cfg.projects, cfg.settings.githubSync, cfg.settings.githubUsername, reloadTick]);
 
   const unlock = async () => {
-    if (!API_URL) return say(false, "VITE_API_URL is not set, so there is no backend to talk to.");
     setBusy(true);
+    setMsg(null);
     try {
-      const res = await fetch(`${API_URL}/projects/admin/check`, { headers: headers() });
-      if (res.ok) {
-        sessionStorage.setItem(KEY_STORE, adminKey);
-        setUnlocked(true);
-        setMsg(null);
-        void reload();
+      const t = token.trim();
+      const config = await readConfigFromRepo(target, t);
+      if (remember) {
+        localStorage.setItem(TOKEN_KEY, t);
+        sessionStorage.removeItem(TOKEN_KEY);
       } else {
-        const data = await res.json().catch(() => ({}));
-        say(false, data.detail ?? "Could not unlock.");
+        sessionStorage.setItem(TOKEN_KEY, t);
+        localStorage.removeItem(TOKEN_KEY);
       }
-    } catch {
-      say(false, "Can't reach the backend. Is it running / awake?");
+      localStorage.setItem(TARGET_KEY, JSON.stringify(target));
+      setCfg(config);
+      setSaved(JSON.stringify(config));
+      setLoadedAt(config.updatedAt);
+      setUserInput(config.settings.githubUsername);
+      setRepoImages(await listRepoImages(target, t));
+      setUnlocked(true);
+    } catch (e) {
+      say(false, e instanceof Error ? e.message : "Could not connect to GitHub.");
     } finally {
       setBusy(false);
     }
   };
 
   useEffect(() => {
-    if (adminKey && API_URL) void unlock();
+    if (token) void unlock();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ------------------------------------------------------------------ overrides (curated + GitHub projects)
-  const blank = (p: Project): Override => ({ key: projectKey(p), visible: null, title: "", description: "", image: "", categories: [] });
+  const signOut = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    setToken("");
+    setUnlocked(false);
+  };
 
-  const saveOverride = async (p: Project, patch: Partial<Override>) => {
-    const key = projectKey(p);
-    const next: Override = { ...(overrides[key] ?? blank(p)), ...patch, key };
-    setOverrides((o) => ({ ...o, [key]: next })); // optimistic: the switch moves instantly
+  // ------------------------------------------------------------------ publish + live check
+  const publish = async () => {
+    setBusy(true);
+    setMsg(null);
     try {
-      const res = await fetch(`${API_URL}/projects/overrides`, {
-        method: "PUT",
-        headers: headers(),
-        body: JSON.stringify(next),
-      });
-      if (!res.ok) throw new Error();
-    } catch {
-      say(false, "Couldn't save that change (wrong key, or the backend is offline).");
-      void reload();
+      const used = new Set([...Object.values(cfg.overrides).map((o) => o.image), ...cfg.projects.map((p) => p.image)]);
+      const images = Object.values(staged).filter((i) => used.has(i.publicPath)).map((i) => ({ publicPath: i.publicPath, base64: i.base64 }));
+      const githubKeys = raw.filter((p) => p.source === "github").map(projectKey);
+      const result = await publishToRepo(target, token.trim(), { ...cfg, knownRepos: githubKeys.length ? githubKeys : cfg.knownRepos }, images, loadedAt);
+      setCfg(result.config);
+      setSaved(JSON.stringify(result.config));
+      setLoadedAt(result.config.updatedAt);
+      setStaged({});
+      setRepoImages(await listRepoImages(target, token.trim()));
+      setCommitUrl(result.commitUrl);
+      setLive({ updatedAt: result.config.updatedAt, raw: false, deployed: false, tries: 0 });
+      say(true, "Saved to GitHub ✔ (one commit). The checks below show when visitors can see it.");
+    } catch (e) {
+      say(false, e instanceof Error ? e.message : "Could not publish.");
+    } finally {
+      setBusy(false);
     }
   };
 
-  const resetOverride = async (p: Project) => {
-    const key = projectKey(p);
-    await fetch(`${API_URL}/projects/overrides?key=${encodeURIComponent(key)}`, { method: "DELETE", headers: headers() });
-    say(true, "Reset to the default.");
-    setOpenKey(null);
-    void reload();
+  // poll until the new version is visible from GitHub's CDN and from the deployed site (max ~4 min)
+  useEffect(() => {
+    if (!live || (live.raw && live.deployed) || live.tries >= 30) return;
+    const id = setTimeout(async () => {
+      const r = await verifyLive(live.updatedAt);
+      setLive((l) => (l && l.updatedAt === live.updatedAt ? { ...l, ...r, tries: l.tries + 1 } : l));
+    }, live.tries === 0 ? 1500 : 8000);
+    return () => clearTimeout(id);
+  }, [live]);
+
+  const downloadJson = () => {
+    const blob = new Blob([JSON.stringify(cfg, null, 2) + "\n"], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "portfolio-config.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
 
-  const toggleShow = (p: Project) => {
-    const ov = overrides[projectKey(p)];
-    void saveOverride(p, { visible: !isVisible(p, ov) });
+  // ------------------------------------------------------------------ staged edits
+  const setSettings = (patch: Partial<PortfolioConfig["settings"]>) => setCfg((c) => ({ ...c, settings: { ...c.settings, ...patch } }));
+
+  const patchOverride = (p: Project, patch: Partial<OverrideData>) => {
+    const key = projectKey(p);
+    setCfg((c) => ({ ...c, overrides: { ...c.overrides, [key]: { ...(c.overrides[key] ?? blankOverride()), ...patch } } }));
+  };
+
+  const asOverride = (p: Project): Override | undefined => {
+    const o = cfg.overrides[projectKey(p)];
+    return o ? { key: projectKey(p), ...o } : undefined;
+  };
+  const shownNow = (p: Project) => isVisible(p, asOverride(p), cfg.settings.githubMode);
+  const importantNow = (p: Project) => applyOverride(p, asOverride(p)).important === true;
+
+  const resetOverride = (p: Project) => {
+    const key = projectKey(p);
+    setCfg((c) => {
+      const next = { ...c.overrides };
+      delete next[key];
+      return { ...c, overrides: next };
+    });
+    setOpenKey(null);
   };
 
   const toggleCategory = (p: Project, c: Category) => {
-    const ov = overrides[projectKey(p)];
-    const current = applyOverride(p, ov).categories;
+    const current = applyOverride(p, asOverride(p)).categories;
     const next = current.includes(c) ? current.filter((x) => x !== c) : [...current, c];
     if (!next.length) return say(false, "A project needs at least one category.");
-    void saveOverride(p, { categories: next });
+    patchOverride(p, { categories: next });
   };
 
-  const bulk = async (src: Project["source"], visible: boolean) => {
+  const bulk = (src: Project["source"], visible: boolean) => {
     if (!window.confirm(`${visible ? "Show" : "Hide"} ALL ${SOURCE_LABEL[src]} projects on the portfolio?`)) return;
-    setBusy(true);
-    await Promise.all(items.filter((p) => p.source === src).map((p) => saveOverride(p, { visible })));
-    setBusy(false);
-    say(true, `Done. ${SOURCE_LABEL[src]} projects are now ${visible ? "shown" : "hidden"}.`);
+    setCfg((c) => {
+      const overrides = { ...c.overrides };
+      raw.filter((p) => p.source === src).forEach((p) => {
+        const key = projectKey(p);
+        overrides[key] = { ...(overrides[key] ?? blankOverride()), visible };
+      });
+      return { ...c, overrides };
+    });
   };
 
-  // ------------------------------------------------------------------ projects added with the form (stored in DB)
+  const syncNow = () => {
+    clearGithubCache(cfg.settings.githubUsername);
+    const name = userInput.trim();
+    if (name && name !== cfg.settings.githubUsername) setSettings({ githubUsername: name });
+    setReloadTick((n) => n + 1);
+  };
+
+  // ------------------------------------------------------------------ projects added with the form
   const importFromGithub = async () => {
     setBusy(true);
     try {
       const p = await fetchRepoFromUrl(ghUrl);
-      setForm({ title: p.title, description: p.description ?? "", image: "", tags: p.tags.join(", "), demoLink: p.demoLink, codeLink: p.codeLink, categories: p.categories, featured: false });
-      say(true, "Filled from GitHub. Check the category, then save.");
+      setForm({ title: p.title, description: p.description ?? "", image: "", tags: p.tags.join(", "), demoLink: p.demoLink, codeLink: p.codeLink, categories: p.categories, important: false });
+      say(true, "Filled from GitHub. Check the category, then add it.");
     } catch (e) {
       say(false, e instanceof Error ? e.message : "Could not import.");
     } finally {
@@ -153,93 +350,119 @@ export default function AdminProjects() {
     }
   };
 
-  const submit = async (e: FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!form.categories.length) return say(false, "Pick at least one category.");
-    setBusy(true);
-    const body = JSON.stringify({
-      title: form.title,
-      description: form.description,
-      image: form.image,
+    const project: Project = {
+      id: editingId ?? `added-${Date.now()}`,
+      title: form.title.trim(),
+      description: form.description.trim(),
+      image: form.image.trim(),
       tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
+      demoLink: form.demoLink.trim(),
+      codeLink: form.codeLink.trim(),
       categories: form.categories,
-      demo_link: form.demoLink,
-      code_link: form.codeLink,
-      featured: form.featured,
-    });
-    try {
-      const res = await fetch(`${API_URL}/projects${editingId ? `/${editingId}` : ""}`, { method: editingId ? "PUT" : "POST", headers: headers(), body });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        say(false, typeof data.detail === "string" ? data.detail : "Could not save (check the fields).");
-      } else {
-        say(true, editingId ? "Project updated ✔" : "Project added ✔ - it is live now.");
-        setForm(EMPTY);
-        setGhUrl("");
-        setEditingId(null);
-        setTab("manage");
-        void reload();
-      }
-    } catch {
-      say(false, "Can't reach the backend.");
-    } finally {
-      setBusy(false);
-    }
+      source: "form",
+      important: form.important,
+    };
+    setCfg((c) => ({ ...c, projects: editingId ? c.projects.map((p) => (p.id === editingId ? project : p)) : [project, ...c.projects] }));
+    say(true, `${editingId ? "Updated" : "Added"} (not live yet). Press "Publish to GitHub" at the bottom to save it permanently.`);
+    setForm(EMPTY);
+    setGhUrl("");
+    setEditingId(null);
+    setTab("manage");
   };
 
-  const removeFormProject = async (p: Project) => {
-    if (!window.confirm(`Delete "${p.title}" permanently?`)) return;
-    const res = await fetch(`${API_URL}/projects/${Number(p.id.replace("form-", ""))}`, { method: "DELETE", headers: headers() });
-    say(res.ok, res.ok ? "Deleted." : "Could not delete.");
-    void reload();
+  const removeFormProject = (p: Project) => {
+    if (!window.confirm(`Remove "${p.title}"?`)) return;
+    setCfg((c) => ({ ...c, projects: c.projects.filter((x) => x.id !== p.id) }));
   };
 
   const editFormProject = (p: Project) => {
-    setEditingId(Number(p.id.replace("form-", "")));
-    setForm({ title: p.title, description: p.description ?? "", image: p.image, tags: p.tags.join(", "), demoLink: p.demoLink, codeLink: p.codeLink, categories: p.categories, featured: !!p.featured });
+    setEditingId(p.id);
+    setForm({ title: p.title, description: p.description ?? "", image: p.image, tags: p.tags.join(", "), demoLink: p.demoLink, codeLink: p.codeLink, categories: p.categories, important: !!p.important });
     setTab("add");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // ------------------------------------------------------------------ derived list
+  // ------------------------------------------------------------------ derived
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items
+    return raw
       .map((p) => {
-        const ov = overrides[projectKey(p)];
-        return { p, ov, eff: applyOverride(p, ov), shown: isVisible(p, ov) };
+        const ov = cfg.overrides[projectKey(p)];
+        const ovObj = ov ? ({ key: projectKey(p), ...ov } as Override) : undefined;
+        const eff = applyOverride(p, ovObj);
+        return { p, ov, eff, shown: isVisible(p, ovObj, cfg.settings.githubMode), isNew: p.source === "github" && cfg.knownRepos.length > 0 && !cfg.knownRepos.includes(projectKey(p)) };
       })
       .filter((r) => (source === "all" ? true : r.p.source === source))
-      .filter((r) => (view === "all" ? true : view === "shown" ? r.shown : !r.shown))
+      .filter((r) => (view === "all" ? true : view === "shown" ? r.shown : view === "hidden" ? !r.shown : r.eff.important === true))
       .filter((r) => !q || `${r.eff.title} ${r.eff.description} ${r.p.codeLink}`.toLowerCase().includes(q));
-  }, [items, overrides, search, view, source]);
+  }, [raw, cfg.overrides, cfg.settings.githubMode, cfg.knownRepos, search, view, source]);
 
-  const shownCount = items.filter((p) => isVisible(p, overrides[projectKey(p)])).length;
+  const shownCount = raw.filter(shownNow).length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white px-4 py-10">
+    <div className="min-h-screen bg-slate-950 text-white px-4 py-10 pb-36">
       <div className="max-w-3xl mx-auto">
         <a href="#home" onClick={() => (window.location.hash = "")} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-indigo-400 mb-6">
           <ArrowLeft className="w-4 h-4" /> Back to portfolio
         </a>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent mb-2">Project manager</h1>
-        <p className="text-slate-400 text-sm mb-8">Choose which projects appear on your portfolio, which category each one belongs to, and add new ones. No code needed.</p>
+        <div className="flex items-start justify-between gap-4 mb-2">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">Project manager</h1>
+          {unlocked && <button onClick={signOut} className="text-xs text-slate-500 hover:text-red-400 mt-2">Sign out</button>}
+        </div>
+        <p className="text-slate-400 text-sm mb-8">
+          Choose which projects appear, mark important ones ★, set images and categories, and control GitHub sync. Everything is saved into your GitHub repo, so it is permanent.
+        </p>
 
-        {msg && (
-          <div className={`mb-6 px-4 py-3 rounded-xl text-sm border ${msg.ok ? "bg-green-950/40 border-green-800 text-green-200" : "bg-red-950/40 border-red-900 text-red-200"}`}>{msg.text}</div>
+        {msg && <div className={`mb-6 px-4 py-3 rounded-xl text-sm border ${msg.ok ? "bg-green-950/40 border-green-800 text-green-200" : "bg-red-950/40 border-red-900 text-red-200"}`}>{msg.text}</div>}
+
+        {/* ---------------------------------------------------------------- live check after publishing */}
+        {live && (
+          <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm space-y-2">
+            <p className="font-medium">Is it live? (checks every few seconds)</p>
+            <p className="flex items-center gap-2 text-green-400"><Check className="w-4 h-4" /> Saved to GitHub {commitUrl && <a href={commitUrl} target="_blank" rel="noopener noreferrer" className="underline text-indigo-400">view commit</a>}</p>
+            <p className={`flex items-center gap-2 ${live.raw ? "text-green-400" : "text-amber-400"}`}>
+              {live.raw ? <Check className="w-4 h-4" /> : <Loader2 className="w-4 h-4 animate-spin" />}
+              {live.raw ? "Visitors already get your changes (read directly from GitHub)." : "Waiting for GitHub's cache (up to ~5 minutes)…"}
+            </p>
+            <p className={`flex items-center gap-2 ${live.deployed ? "text-green-400" : "text-slate-400"}`}>
+              {live.deployed ? <Check className="w-4 h-4" /> : <Loader2 className="w-4 h-4 animate-spin" />}
+              {live.deployed ? "Vercel has redeployed with the new file." : "Vercel is rebuilding the site (about a minute). Not required for your changes to show."}
+            </p>
+            {live.tries >= 30 && !live.raw && <p className="text-red-300">Still not visible after 4 minutes. Check the commit exists on branch “{target.branch}” and that the file path matches “Repo settings”.</p>}
+          </div>
         )}
 
         {!unlocked ? (
           <div className="space-y-4 bg-slate-900/70 p-6 rounded-2xl border border-slate-800">
-            <label className="text-sm text-slate-300">Admin key (the ADMIN_KEY from backend/.env)</label>
-            <input type="password" className={field} value={adminKey} onChange={(e) => setAdminKey(e.target.value)} onKeyDown={(e) => e.key === "Enter" && unlock()} placeholder="••••••••" />
-            <button onClick={unlock} disabled={busy || !adminKey} className="px-6 py-3 rounded-xl text-sm font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white disabled:opacity-50">
-              {busy ? <Loader2 className="w-4 h-4 animate-spin inline" /> : "Unlock"}
+            <div>
+              <label className="text-sm text-slate-300">GitHub token</label>
+              <p className="text-xs text-slate-500 mt-1 mb-2">
+                GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained</b> → only your portfolio repo → permission <b>Contents: Read and write</b>.
+              </p>
+              <input type="password" className={field} value={token} onChange={(e) => setToken(e.target.value)} onKeyDown={(e) => e.key === "Enter" && unlock()} placeholder="github_pat_…" />
+              <label className="flex items-center gap-2 mt-3 text-xs text-slate-400">
+                <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember on this device (only tick on your own computer)
+              </label>
+            </div>
+            <button onClick={() => setShowSettings(!showSettings)} className="text-xs text-slate-400 hover:text-indigo-400 inline-flex items-center gap-1.5">
+              <Settings className="w-3.5 h-3.5" /> {showSettings ? "Hide" : "Repo"} settings ({target.repo} · {target.branch})
+            </button>
+            {showSettings && (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <input className={field} value={target.repo} onChange={(e) => setTarget({ ...target, repo: e.target.value })} placeholder="owner/repo" aria-label="Repository" />
+                <input className={field} value={target.branch} onChange={(e) => setTarget({ ...target, branch: e.target.value })} placeholder="main" aria-label="Branch" />
+                <input className={field} value={target.path} onChange={(e) => setTarget({ ...target, path: e.target.value })} placeholder="frontend/public/portfolio-config.json" aria-label="File path" />
+              </div>
+            )}
+            <button onClick={unlock} disabled={busy || !token} className="px-6 py-3 rounded-xl text-sm font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white disabled:opacity-50">
+              {busy ? <Loader2 className="w-4 h-4 animate-spin inline" /> : "Connect"}
             </button>
           </div>
         ) : (
           <>
-            {/* tabs */}
             <div className="inline-flex gap-1 p-1.5 rounded-2xl bg-slate-900 border border-slate-800 mb-6">
               {([["manage", `Manage projects (${shownCount} shown)`], ["add", editingId ? "Edit project" : "Add new project"]] as const).map(([k, label]) => (
                 <button key={k} onClick={() => setTab(k)} className={`px-4 py-2 rounded-xl text-sm transition ${tab === k ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white" : "text-slate-400 hover:text-white"}`}>
@@ -250,6 +473,34 @@ export default function AdminProjects() {
 
             {tab === "manage" && (
               <>
+                {/* ---------------------------------------------------------- GitHub sync controls */}
+                <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-medium text-sm flex items-center gap-2"><Github className="w-4 h-4" /> GitHub synchronisation</p>
+                    <button
+                      role="switch"
+                      aria-checked={cfg.settings.githubSync}
+                      onClick={() => setSettings({ githubSync: !cfg.settings.githubSync })}
+                      className={`relative w-12 h-6 rounded-full transition-colors ${cfg.settings.githubSync ? "bg-indigo-600" : "bg-slate-700"}`}
+                    >
+                      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${cfg.settings.githubSync ? "left-6" : "left-0.5"}`} />
+                    </button>
+                  </div>
+                  {cfg.settings.githubSync && (
+                    <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                      <input className={field} value={userInput} onChange={(e) => setUserInput(e.target.value)} onBlur={() => userInput.trim() && setSettings({ githubUsername: userInput.trim() })} placeholder="GitHub username" aria-label="GitHub username" />
+                      <select className={field} value={cfg.settings.githubMode} onChange={(e) => setSettings({ githubMode: e.target.value as "approved" | "all" })} aria-label="Which repos to show">
+                        <option value="approved">Show only repos I approve</option>
+                        <option value="all">Show all public repos automatically</option>
+                      </select>
+                      <button onClick={syncNow} className="px-4 py-3 rounded-xl text-sm border border-indigo-500/50 text-indigo-300 hover:bg-indigo-500/10 inline-flex items-center justify-center gap-2">
+                        <RefreshCw className={`w-4 h-4 ${loadingList ? "animate-spin" : ""}`} /> Sync now
+                      </button>
+                    </div>
+                  )}
+                  <p className="text-xs text-slate-500">{syncInfo || "…"}</p>
+                </div>
+
                 <div className="flex flex-col sm:flex-row gap-3 mb-3">
                   <div className="relative flex-1">
                     <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -259,6 +510,7 @@ export default function AdminProjects() {
                     <option value="all">All</option>
                     <option value="shown">Shown only</option>
                     <option value="hidden">Hidden only</option>
+                    <option value="important">★ Important</option>
                   </select>
                   <select className={`${field} sm:w-40`} value={source} onChange={(e) => setSource(e.target.value as typeof source)}>
                     <option value="all">All sources</option>
@@ -269,41 +521,56 @@ export default function AdminProjects() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-5 text-xs">
-                  <button disabled={busy} onClick={() => bulk("github", true)} className="px-3 py-1.5 rounded-full border border-slate-700 text-slate-300 hover:border-indigo-500">Show all GitHub</button>
-                  <button disabled={busy} onClick={() => bulk("github", false)} className="px-3 py-1.5 rounded-full border border-slate-700 text-slate-300 hover:border-indigo-500">Hide all GitHub</button>
-                  <button disabled={busy} onClick={() => bulk("curated", false)} className="px-3 py-1.5 rounded-full border border-slate-700 text-slate-300 hover:border-indigo-500">Hide all Curated</button>
-                  <button disabled={busy} onClick={() => bulk("curated", true)} className="px-3 py-1.5 rounded-full border border-slate-700 text-slate-300 hover:border-indigo-500">Show all Curated</button>
+                  {([["github", true, "Show all GitHub"], ["github", false, "Hide all GitHub"], ["curated", false, "Hide all Curated"], ["curated", true, "Show all Curated"]] as const).map(([src, vis, label]) => (
+                    <button key={label} onClick={() => bulk(src, vis)} className="px-3 py-1.5 rounded-full border border-slate-700 text-slate-300 hover:border-indigo-500">{label}</button>
+                  ))}
                 </div>
 
-                {loadingList && <p className="text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading projects from GitHub and your list…</p>}
+                {loadingList && <p className="text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading projects…</p>}
                 {!loadingList && rows.length === 0 && <p className="text-sm text-slate-500">No projects match.</p>}
 
                 <div className="space-y-3">
-                  {rows.map(({ p, ov, eff, shown }) => {
+                  {rows.map(({ p, ov, eff, shown, isNew }) => {
                     const key = projectKey(p);
                     const isOpen = openKey === key;
+                    const star = eff.important === true;
                     return (
-                      <div key={key} className={`rounded-2xl border bg-slate-900/70 p-4 transition ${shown ? "border-slate-800" : "border-slate-800 opacity-60"}`}>
+                      <div key={key} className={`rounded-2xl border bg-slate-900/70 p-4 transition ${star ? "border-amber-400/50" : "border-slate-800"} ${shown ? "" : "opacity-60"}`}>
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="font-medium text-sm truncate">{eff.title}</p>
+                            <p className="font-medium text-sm truncate flex items-center gap-2">
+                              {eff.title}
+                              {isNew && <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-500/15 text-green-400">New</span>}
+                            </p>
                             <p className="text-xs text-slate-500 truncate">{SOURCE_LABEL[p.source]}{p.codeLink ? ` · ${p.codeLink.replace("https://github.com/", "")}` : ""}</p>
                           </div>
-                          {p.source === "form" ? (
-                            <div className="flex gap-1 shrink-0">
-                              <button onClick={() => editFormProject(p)} aria-label="Edit" className="p-2 text-slate-400 hover:text-indigo-400"><Pencil className="w-4 h-4" /></button>
-                              <button onClick={() => removeFormProject(p)} aria-label="Delete" className="p-2 text-slate-400 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => toggleShow(p)}
-                              aria-pressed={shown}
-                              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${shown ? "bg-green-500/10 border-green-500/40 text-green-400" : "border-slate-700 text-slate-400 hover:border-indigo-500"}`}
-                            >
-                              {shown ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                              {shown ? "Shown" : "Hidden"}
-                            </button>
-                          )}
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {p.source !== "form" && (
+                              <button
+                                onClick={() => patchOverride(p, { important: !importantNow(p) })}
+                                aria-pressed={star}
+                                title={star ? "Remove the ★ Important tag" : "Mark as ★ Important"}
+                                className={`p-2 rounded-full border transition ${star ? "border-amber-400/60 bg-amber-400/15 text-amber-400" : "border-slate-700 text-slate-500 hover:text-amber-400 hover:border-amber-400/50"}`}
+                              >
+                                <Star className="w-4 h-4" fill={star ? "currentColor" : "none"} />
+                              </button>
+                            )}
+                            {p.source === "form" ? (
+                              <>
+                                <button onClick={() => editFormProject(p)} aria-label="Edit" className="p-2 text-slate-400 hover:text-indigo-400"><Pencil className="w-4 h-4" /></button>
+                                <button onClick={() => removeFormProject(p)} aria-label="Remove" className="p-2 text-slate-400 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+                              </>
+                            ) : (
+                              <button
+                                onClick={() => patchOverride(p, { visible: !shownNow(p) })}
+                                aria-pressed={shown}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${shown ? "bg-green-500/10 border-green-500/40 text-green-400" : "border-slate-700 text-slate-400 hover:border-indigo-500"}`}
+                              >
+                                {shown ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                                {shown ? "Shown" : "Hidden"}
+                              </button>
+                            )}
+                          </div>
                         </div>
 
                         {p.source !== "form" && (
@@ -320,7 +587,7 @@ export default function AdminProjects() {
                               }}
                               className="ml-auto text-xs text-slate-400 hover:text-indigo-400 inline-flex items-center gap-1"
                             >
-                              <Pencil className="w-3.5 h-3.5" /> {isOpen ? "Close" : "Edit details"}
+                              <Pencil className="w-3.5 h-3.5" /> {isOpen ? "Close" : "Edit details & image"}
                             </button>
                           </div>
                         )}
@@ -329,9 +596,9 @@ export default function AdminProjects() {
                           <div className="mt-4 space-y-3 border-t border-slate-800 pt-4">
                             <input className={field} placeholder={`Title (default: ${p.title})`} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
                             <textarea className={`${field} resize-none`} rows={2} placeholder="Description (leave empty to keep the original)" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
-                            <input className={field} placeholder='Image URL - or type  live  to use a screenshot of the live website' value={draft.image} onChange={(e) => setDraft({ ...draft, image: e.target.value })} />
+                            <ImagePicker value={draft.image} onChange={(v) => setDraft({ ...draft, image: v })} staged={staged} onStage={stage} repoImages={repoImages} onError={(t) => say(false, t)} />
                             <div className="flex gap-2">
-                              <button onClick={() => { void saveOverride(p, draft); say(true, "Saved."); setOpenKey(null); }} className="px-4 py-2 rounded-xl text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white">Save changes</button>
+                              <button onClick={() => { patchOverride(p, draft); setOpenKey(null); }} className="px-4 py-2 rounded-xl text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white">Apply</button>
                               <button onClick={() => resetOverride(p)} className="px-4 py-2 rounded-xl text-sm border border-slate-700 text-slate-300 inline-flex items-center gap-1.5"><RotateCcw className="w-3.5 h-3.5" /> Reset to default</button>
                             </div>
                           </div>
@@ -355,7 +622,7 @@ export default function AdminProjects() {
 
                 <form onSubmit={submit} className="space-y-4 bg-slate-900/70 p-6 rounded-2xl border border-slate-800">
                   <input className={field} required maxLength={120} placeholder="Project title *" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-                  <textarea className={`${field} resize-none`} rows={3} maxLength={600} placeholder="Short description (also taught to the AI chatbot)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                  <textarea className={`${field} resize-none`} rows={3} maxLength={600} placeholder="Short description (the AI assistant learns it too)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                   <div>
                     <p className="text-sm text-slate-300 mb-2">Category *</p>
                     <div className="flex flex-wrap gap-2">
@@ -369,17 +636,13 @@ export default function AdminProjects() {
                   <input className={field} placeholder="Tech stack, comma separated (Python, TensorFlow, FastAPI, React)" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
                   <input className={field} placeholder="Live demo URL (used for the automatic website preview)" value={form.demoLink} onChange={(e) => setForm({ ...form, demoLink: e.target.value })} />
                   <input className={field} placeholder="GitHub / code URL" value={form.codeLink} onChange={(e) => setForm({ ...form, codeLink: e.target.value })} />
-                  <input className={field} placeholder="Image URL (leave empty = screenshot of the live website)" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} />
+                  <ImagePicker value={form.image} onChange={(v) => setForm({ ...form, image: v })} staged={staged} onStage={stage} repoImages={repoImages} onError={(t) => say(false, t)} />
                   <label className="flex items-center gap-2 text-sm text-slate-300">
-                    <input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Pin to the top of its category
+                    <input type="checkbox" checked={form.important} onChange={(e) => setForm({ ...form, important: e.target.checked })} /> Mark as <span className="text-amber-400 font-medium">★ Important</span> (special tag, shown first)
                   </label>
                   <div className="flex gap-3">
-                    <button type="submit" disabled={busy} className="px-6 py-3 rounded-xl text-sm font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white disabled:opacity-50">
-                      {busy ? <Loader2 className="w-4 h-4 animate-spin inline" /> : editingId ? "Update project" : "Add project"}
-                    </button>
-                    {editingId && (
-                      <button type="button" onClick={() => { setEditingId(null); setForm(EMPTY); }} className="px-6 py-3 rounded-xl text-sm border border-slate-700 text-slate-300">Cancel edit</button>
-                    )}
+                    <button type="submit" className="px-6 py-3 rounded-xl text-sm font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white">{editingId ? "Update project" : "Add project"}</button>
+                    {editingId && <button type="button" onClick={() => { setEditingId(null); setForm(EMPTY); }} className="px-6 py-3 rounded-xl text-sm border border-slate-700 text-slate-300">Cancel edit</button>}
                   </div>
                 </form>
               </>
@@ -387,6 +650,21 @@ export default function AdminProjects() {
           </>
         )}
       </div>
+
+      {unlocked && (
+        <div className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md">
+          <div className="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+            <p className={`text-sm mr-auto ${dirty ? "text-amber-400" : "text-slate-500"}`}>{dirty ? "● Unpublished changes" : "✓ Everything is published"}</p>
+            <button onClick={downloadJson} className="px-3 py-2 rounded-full text-xs border border-slate-700 text-slate-300 hover:border-indigo-500 inline-flex items-center gap-1.5" title="Backup copy of your settings">
+              <Download className="w-3.5 h-3.5" /> JSON
+            </button>
+            {dirty && <button onClick={() => window.location.reload()} className="px-3 py-2 rounded-full text-xs border border-slate-700 text-slate-300 hover:border-red-500/60">Discard</button>}
+            <button onClick={publish} disabled={busy || !dirty} className="px-5 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white disabled:opacity-40 inline-flex items-center gap-2">
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />} Publish to GitHub
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

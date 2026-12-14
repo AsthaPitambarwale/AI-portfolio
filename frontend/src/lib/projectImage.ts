@@ -1,6 +1,7 @@
 import { SCREENSHOT } from "../config";
 import type { Project } from "../types";
 import { normalizeUrl } from "./githubProjects";
+import { rawImageUrl } from "./portfolioConfig";
 
 const isRealLink = (u: string) => /^https?:\/\//i.test((u || "").trim());
 
@@ -27,6 +28,13 @@ function githubCard(codeLink: string): string[] {
  */
 export function imageCandidates(p: Project): string[] {
   const live = liveScreenshotUrls(p.demoLink);
-  const custom = p.image && p.image !== "live" ? [encodeURI(p.image)] : [];
+  // An image uploaded from /#admin lives in your repo: use the site copy, and the direct GitHub copy
+  // as a fallback so it already works before Vercel has finished redeploying.
+  const custom =
+    p.image && p.image !== "live"
+      ? p.image.startsWith("/assets/")
+        ? [encodeURI(p.image), encodeURI(rawImageUrl(p.image))]
+        : [encodeURI(p.image)]
+      : [];
   return [...new Set([...custom, ...live, ...githubCard(p.codeLink)])];
 }

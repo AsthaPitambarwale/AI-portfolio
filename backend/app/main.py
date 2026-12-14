@@ -8,6 +8,7 @@ from .database import Base, SessionLocal, engine
 from .models import Resume
 from .resume_faq import build_chunks
 from .resume_seed import RESUME_CHUNKS
+from . import live_sources
 from .routes import chat, projects
 from .vector_store import vector_store
 
@@ -43,6 +44,7 @@ def seed_resume():
 
 
 seed_resume()
+live_sources.refresh_async(force=True)  # learn admin-added / GitHub projects in the background
 
 app.include_router(chat.router)
 app.include_router(projects.router)

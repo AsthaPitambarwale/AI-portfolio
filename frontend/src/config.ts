@@ -3,7 +3,7 @@
  */
 
 export const GITHUB_USERNAME = "AsthaPitambarwale";
-export const EMAIL = "asthapitambarwale@gmail.com";
+export const EMAIL = "asthapitambarwale21@gmail.com";
 
 // Backend URL (chatbot + admin page + project selection).
 //  - Local dev falls back to http://127.0.0.1:8000
@@ -51,3 +51,14 @@ export const INSTAGRAM_URL = "https://www.instagram.com/pitamberwale.astha/";
 export const LOCATION = "Ahmednagar, Maharashtra, India";
 
 export const CV_URL = "https://drive.google.com/file/d/1Jl3WdEbiEqgoGmdGUMoAMZrOirLkeanT/view?usp=drive_link";
+
+/**
+ * Where the admin page saves your project choices PERMANENTLY.
+ * It commits this JSON file to your GitHub repo; Vercel then redeploys automatically and the live site reads it.
+ * (Repo names are guesses from your zip/Vercel names - change them here or in the admin "Settings" if different.)
+ */
+export const CONFIG_FILE = {
+  repo: "AsthaPitambarwale/AI-portfolio",
+  branch: "main",
+  path: "frontend/public/portfolio-config.json",
+};

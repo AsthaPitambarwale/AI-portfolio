@@ -23,7 +23,7 @@ const AI_TOPICS = new Set([
 ]);
 const BACKEND_TOPICS = new Set(["express", "nodejs", "node", "django", "flask", "fastapi", "api", "rest-api", "backend", "laravel", "mongodb", "mysql", "postgresql"]);
 
-const CACHE_KEY = "gh-repos-v2";
+const CACHE_KEY = "gh-repos-v3";
 
 function prettify(name: string): string {
   return name
@@ -95,33 +95,55 @@ export async function fetchRepoFromUrl(url: string): Promise<Project> {
   return repoToProject((await res.json()) as GitHubRepo);
 }
 
-function readCache(): { ts: number; data: GitHubRepo[] } | null {
+function cacheKey(username: string) {
+  return `${CACHE_KEY}:${username.toLowerCase()}`;
+}
+
+function readCache(username: string): { ts: number; data: GitHubRepo[] } | null {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
+    const raw = localStorage.getItem(cacheKey(username));
     return raw ? (JSON.parse(raw) as { ts: number; data: GitHubRepo[] }) : null;
   } catch {
     return null;
   }
 }
 
+/** Forget the cached repo list so the next fetch asks GitHub again ("Sync now" in the admin). */
+export function clearGithubCache(username: string = GITHUB_USERNAME) {
+  try {
+    localStorage.removeItem(cacheKey(username));
+  } catch {
+    /* ignore */
+  }
+}
+
+export interface FetchOptions {
+  forAdmin?: boolean; // return every repo so you can choose
+  username?: string; // default: the one saved in /#admin settings, else config.ts
+  enabled?: boolean; // default: GITHUB_SYNC.enabled
+  force?: boolean; // skip the cache
+}
+
 /**
- * Public repos of GITHUB_USERNAME as Project objects. Never throws - returns [] on failure.
+ * Public repos of the GitHub user as Project objects. Never throws - returns [] on failure.
  * Whether they are SHOWN is decided later (approval / overrides) in hooks/useProjects.ts.
  */
-export async function fetchGithubProjects(opts: { forAdmin?: boolean } = {}): Promise<Project[]> {
-  if (!GITHUB_SYNC.enabled) return [];
+export async function fetchGithubProjects(opts: FetchOptions = {}): Promise<Project[]> {
+  if (!(opts.enabled ?? GITHUB_SYNC.enabled)) return [];
+  const username = (opts.username || GITHUB_USERNAME).trim();
+  if (!username) return [];
 
-  const cached = readCache();
-  const fresh = cached && Date.now() - cached.ts < GITHUB_SYNC.cacheMinutes * 60_000;
+  const cached = readCache(username);
+  const fresh = !opts.force && cached && Date.now() - cached.ts < GITHUB_SYNC.cacheMinutes * 60_000;
   let repos: GitHubRepo[] | null = fresh ? cached.data : null;
 
   if (!repos) {
     try {
-      const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=pushed`);
+      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed`);
       if (!res.ok) throw new Error(`GitHub ${res.status}`);
       repos = (await res.json()) as GitHubRepo[];
       try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: repos }));
+        localStorage.setItem(cacheKey(username), JSON.stringify({ ts: Date.now(), data: repos }));
       } catch {
         /* storage full / blocked - ignore */
       }
@@ -135,7 +157,7 @@ export async function fetchGithubProjects(opts: { forAdmin?: boolean } = {}): Pr
   return repos
     .filter((r) => !r.archived)
     .filter((r) => opts.forAdmin || GITHUB_SYNC.includeForks || !r.fork)
-    .filter((r) => opts.forAdmin ? r.name.toLowerCase() !== GITHUB_USERNAME.toLowerCase() : !ignore.has(r.name.toLowerCase()))
+    .filter((r) => (opts.forAdmin ? r.name.toLowerCase() !== username.toLowerCase() : !ignore.has(r.name.toLowerCase())))
     .filter((r) => opts.forAdmin || !(r.topics ?? []).includes("no-portfolio"))
     .map(repoToProject);
 }

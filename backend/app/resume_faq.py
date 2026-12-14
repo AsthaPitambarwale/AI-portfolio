@@ -1,21 +1,29 @@
 """
 Large question-and-answer knowledge base for the portfolio chatbot.
 
-Each entry = (list of ways a visitor might ask, the answer). The question variants are indexed too, so the
+Each entry = (list of ways a visitor might ask, the answer[, optional key used by intent routing]). The question variants are indexed too, so the
 keyword retriever finds the right entry even when a visitor words things differently.
 
 Add more at the bottom of FAQ and restart the backend - no other change needed.
 RULE: only write facts that are true. For anything unknown use the NOT_IN_RESUME wording.
 """
 
-EMAIL = "asthapitambarwale@gmail.com"
+EMAIL = "asthapitambarwale21@gmail.com"
 GITHUB = "https://github.com/AsthaPitambarwale"
 LINKEDIN = "https://www.linkedin.com/in/astha-pitambarwale-a32028316/"
-NOT_IN_RESUME = f"That detail isn't in Astha's portfolio, so I can't say. The best way to find out is to email her at {EMAIL}."
+# The ONE sentence used everywhere when something is not in the data (prompt, retrieval gate, error fallback).
+UNIVERSAL_FALLBACK = f"I don't have that information in Astha's portfolio. For more details, please contact her by email at {EMAIL}."
+NOT_IN_RESUME = UNIVERSAL_FALLBACK
+PRIVATE_NOTE = (
+    "I only share the professional information Astha has published on her portfolio, so I can't help with personal "
+    f"or family details. For anything else, please contact her by email at {EMAIL}."
+)
 
 FAQ = [
 # ---------------------------------------------------------------- WHO IS ASTHA
-(["who is astha", "tell me about astha", "introduce yourself", "about her", "who is she", "who are you", "summary of profile"],
+(["who is astha", "tell me about astha", "introduce yourself", "about her", "who is she", "summary of profile",
+  "who is the candidate", "tell me about the candidate", "describe the person", "about the applicant", "who is this developer",
+  "tell me about this girl", "who is the person behind this portfolio", "profile overview"],
  "Astha Pitambarwale is an aspiring AI/ML and Generative AI developer and an experienced Full Stack developer. She is learning AI and Machine Learning at C-DAC and has built many web applications with React, Node.js, Django, PHP/Laravel and Flask, including AI-powered apps that use LLMs."),
 (["what does astha do", "what is her job", "current occupation", "what is she doing now", "current status"],
  "Astha is currently training in AI and Machine Learning at C-DAC while building projects. Her earlier work was as a Web Development Intern at Vaults of Code, plus many full stack and frontend projects."),
@@ -230,7 +238,45 @@ FAQ = [
 (["hello", "hi", "hey", "good morning", "good evening", "greetings", "help", "what can you do", "what can i ask"],
  "Hello! I'm Astha's AI assistant. Ask me about her AI/ML learning at C-DAC, her projects, skills, education, experience, certificates, or how to contact her."),
 (["joke", "tell me a joke", "weather", "news", "politics", "who is the prime minister", "write code for me"],
- "I can only help with questions about Astha's skills, projects, education and experience. Try asking about her AI/ML projects!"),
+ "I can only help with questions about Astha's skills, projects, education and experience. " + UNIVERSAL_FALLBACK),
+# ---------------------------------------------------------------- HOW IS SHE? (assessment, in her own published facts)
+(["how is the candidate", "how is she", "how good is she", "is she good", "is she a good candidate", "is the candidate suitable", "should we hire her",
+  "evaluate the candidate", "rate her", "your opinion of astha", "impression of the candidate", "overall assessment", "is she skilled", "is she worth hiring",
+  "what is she like", "how is the person", "how is the applicant"],
+ "Based on what is published in her portfolio, Astha is a motivated early-career developer. Academics: B.Tech in Computer Engineering (CGPA 8.98) and a Diploma (89.12%). "
+ "Experience: a Web Development internship at Vaults of Code and 20+ projects, from full stack web apps to AI-powered apps. Learning: AI / ML at C-DAC (machine learning, deep learning, NLP, GenAI/RAG, MLOps). "
+ "Credentials: 8 certificates including IBM AI Agent Architecture and Infosys Python. Listed strengths: problem-solving, quick learning, communication, teamwork and adaptability. "
+ f"I can't give a personal rating; for an interview or deeper evaluation please contact her at {EMAIL}.",
+ "assess"),
+
+# ---------------------------------------------------------------- WHO AM I / RELATIONSHIPS
+(["who are you", "what are you", "are you astha", "are you a bot", "are you ai", "are you human", "are you real", "who made you", "who built you", "who created you",
+  "who developed you", "who trained you", "what is your name", "what is your relationship with astha", "relationship with astha", "how are you related to astha",
+  "who is astha to you", "are you her friend", "who owns this portfolio"],
+ "I'm the AI assistant on Astha Pitambarwale's portfolio. I'm not Astha herself. She built me (FastAPI + Retrieval Augmented Generation) to answer visitors' questions about her skills, projects, education and experience, "
+ "so my relationship to her is simply that I'm her portfolio assistant. You can refer to her as 'Astha', 'she', 'the candidate' or 'the person' and I'll understand.",
+ "identity"),
+(["is she married", "marital status", "does she have a boyfriend", "boyfriend", "girlfriend", "husband", "wife", "dating", "is she single", "relationship status",
+  "her parents", "father", "mother", "family", "siblings", "brother", "sister", "religion", "caste", "salary slip", "home address", "aadhaar", "pan card", "personal life", "private life"],
+ PRIVATE_NOTE,
+ "personal"),
+(["how are you related to the candidate", "who recommends her", "references", "referee", "mentor", "who is her mentor", "manager", "former manager", "colleague", "who has worked with her"],
+ NOT_IN_RESUME),
+
+# ---------------------------------------------------------------- LINKS (clickable in the chat)
+(["links", "give me links", "all links", "important links", "share links", "profile links", "where can i find her online", "give me the link", "send me the link", "url", "website link"],
+ f"Here are Astha's main links: [GitHub]({GITHUB}) · [LinkedIn]({LINKEDIN}) · [Email {EMAIL}](mailto:{EMAIL}) · "
+ "[Instagram](https://www.instagram.com/pitamberwale.astha/) · [Download CV](https://drive.google.com/file/d/1Jl3WdEbiEqgoGmdGUMoAMZrOirLkeanT/view?usp=drive_link). "
+ "Ask for any project by name and I'll share its live and code links."),
+(["cv link", "resume link", "download cv link", "cv download", "send cv", "give me her resume link"],
+ "Here is her CV: [Download CV](https://drive.google.com/file/d/1Jl3WdEbiEqgoGmdGUMoAMZrOirLkeanT/view?usp=drive_link)"),
+(["email link", "mail link", "give me her email", "write to her", "email id link"],
+ f"You can write to her here: [Email {EMAIL}](mailto:{EMAIL})"),
+(["github link", "give me github link", "github url", "link to her code", "her repositories"],
+ f"Astha's GitHub: [github.com/AsthaPitambarwale]({GITHUB})"),
+(["linkedin link", "give me linkedin link", "linkedin url", "connect on linkedin"],
+ f"Astha's LinkedIn: [Open LinkedIn profile]({LINKEDIN})"),
+
 ]
 
 
@@ -266,7 +312,7 @@ CONCEPTS = {
  "NLP (Natural Language Processing)": "teaching machines to understand and generate human language: tokenization, embeddings, classification, translation and question answering.",
  "Large Language Model (LLM)": "a very large transformer trained on huge text corpora to predict the next token; used for chat, summarisation and code (e.g. GPT models).",
  "Prompt engineering": "designing clear instructions, context and examples so an LLM gives accurate, well-formatted answers.",
- "RAG (Retrieval Augmented Generation)": "retrieves relevant documents (using embeddings and a vector database) and feeds them to an LLM so answers are grounded in real data and hallucinations are reduced. This portfolio assistant uses it.",
+ "RAG (Retrieval Augmented Generation)": "a technique that retrieves relevant documents (using embeddings and a vector database) and feeds them to an LLM so answers are grounded in real data and hallucinations are reduced. This portfolio assistant uses it.",
  "Vector database": "a database that stores embeddings and finds the nearest ones quickly for semantic search; used in RAG.",
  "Hallucination": "when an LLM confidently states something untrue; RAG, good prompts and verification reduce it.",
  "Fine-tuning": "further training a pre-trained model on a smaller, task-specific dataset.",
@@ -277,18 +323,56 @@ CONCEPTS = {
 }
 
 
+# ------------------------------------------------------------------------------------------------------------
+# Intent routing: phrasing the keyword search can't catch (pronouns, "how is she", personal questions, "who are you").
+# The matching FAQ entry (by its key) is put first in the context.
+# ------------------------------------------------------------------------------------------------------------
+import re as _re
+
+ROUTES = [
+    ("personal", _re.compile(r"\b(married|marital|boyfriend|girlfriend|husband|wife|dating|relationship status|parents?|father|mother|family|siblings?|religion|caste|aadhaar|pan card|home address|personal life|private life)\b")),
+    ("identity", _re.compile(r"\b(who are you|what are you|are you (astha|a bot|an ai|ai|human|real|chatgpt)|who (made|built|created|developed|trained) you|your (name|creator|owner)|relationship (with|to) astha|who is astha to you|how are you related)\b")),
+    ("assess", _re.compile(r"\b(how is|how's|how good is|how was|rate|evaluate|assess|review|impression of)\b.*\b(she|her|candidate|person|applicant|astha|developer|girl)\b|\bis (she|the candidate|astha|the applicant) (good|any good|a good|worth|capable|skilled|talented|suitable|fit|qualified)\b|\bshould (we|i) hire\b")),
+]
+
+
+def route_intent(question: str):
+    q = question.lower()
+    for key, rx in ROUTES:
+        if rx.search(q):
+            return key
+    return None
+
+
 def build_chunks():
-    """Turn FAQ + CONCEPTS into resume chunks (id, content) for the retriever."""
+    """Turn FAQ + CONCEPTS + per-project link cards into resume chunks (id, content) for the retriever."""
+    from .projects_snapshot import PROJECTS
+
     chunks = []
-    for i, (questions, answer) in enumerate(FAQ):
+    for i, entry in enumerate(FAQ):
+        questions, answer = entry[0], entry[1]
+        key = entry[2] if len(entry) > 2 else f"faq_{i:03d}"
         chunks.append({
-            "id": f"faq_{i:03d}",
+            "id": key,
             "content": "Question: " + " | ".join(questions) + "\nAnswer: " + answer,
         })
     for i, (term, text) in enumerate(CONCEPTS.items()):
+        short = term.split(" (")[0].lower()  # "RAG (Retrieval Augmented Generation)" -> "rag"
         chunks.append({
             "id": f"concept_{i:03d}",
-            "content": f"Concept: {term}. Question: what is {term.lower()} | explain {term.lower()} | does Astha know {term.lower()}\n"
+            "content": f"Concept: {term}. Question: what is {term.lower()} | what is {short} | explain {short} | {short} | does Astha know {short} | what is {short} in ai\n"
                        f"Answer: {term} is {text} It is part of what Astha studies in her C-DAC AI/ML program.",
+        })
+    # one searchable card per project, with clickable markdown links
+    for i, p in enumerate(PROJECTS):
+        links = []
+        if p["demo"]:
+            links.append(f"[Live demo]({p['demo']})")
+        if p["code"]:
+            links.append(f"[Code on GitHub]({p['code']})")
+        chunks.append({
+            "id": f"projectlinks_{i:03d}",
+            "content": f"Project links: {p['title']} ({', '.join(p['categories'])}). Question: link to {p['title']} | {p['title']} github link | {p['title']} live demo | {p['title']} code\n"
+                       f"Answer: {p['title']} - " + (" · ".join(links) or "no public links yet") + f". Tech: {', '.join(p['tags'])}.",
         })
     return chunks

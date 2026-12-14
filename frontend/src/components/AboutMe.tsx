@@ -24,14 +24,15 @@ const FACTS = [
   { label: "Learning now", title: "AI / ML at C-DAC", sub: "ML · DL · NLP · GenAI · MLOps", Icon: Sparkles, now: true },
   { label: "Education", title: "B.Tech, Computer Engineering", sub: "Government College of Engineering, Jalgaon · CGPA 8.98", Icon: GraduationCap, now: false },
   { label: "Education", title: "Diploma", sub: "Government Polytechnic, Ahmednagar · 89.12%", Icon: GraduationCap, now: false },
-  { label: "Experience", title: "Web Development Intern", sub: "CGPI Software Private Limited,Pune", Icon: Briefcase, now: false },
+  { label: "Experience", title: "Web Development Intern", sub: "Vaults of Code", Icon: Briefcase, now: false },
 ];
 
 const PERSONAL = [
   ["Birthday", "6 April 2004"],
+  ["Age", "21"],
   ["Degree", "B.Tech in Computer"],
   ["Phone", "+91 9588431009"],
-  ["Email", "asthapitambarwale@gmail.com"],
+  ["Email", "asthapitambarwale21@gmail.com"],
   ["Place", "Ahmednagar, Maharashtra, India"],
 ];
 

@@ -1,69 +1,27 @@
 import { useEffect, useState } from "react";
-import { API_URL, GITHUB_SYNC } from "../config";
+import { GITHUB_SYNC } from "../config";
 import { curatedProjects } from "../data/projects";
 import { fetchGithubProjects, normalizeUrl } from "../lib/githubProjects";
+import { fetchPublicConfig, type PortfolioConfig, type SyncSettings } from "../lib/portfolioConfig";
 import type { Category, Project } from "../types";
 
 /** Edits saved from /#admin for projects that don't live in the database (curated + GitHub). */
 export interface Override {
   key: string;
   visible: boolean | null; // null = default behaviour, true = force show, false = force hide
+  important: boolean | null; // true = ★ Important, null = keep original
   title: string;
   description: string;
   image: string;
   categories: Category[];
 }
-
-interface ApiProject {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-  tags: string[];
-  categories: Category[];
-  demoLink: string;
-  codeLink: string;
-  featured: boolean;
-}
-
-async function getJson<T>(path: string, fallback: T): Promise<T> {
-  if (!API_URL) return fallback;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    const res = await fetch(`${API_URL}${path}`, { signal: ctrl.signal });
-    return res.ok ? ((await res.json()) as T) : fallback;
-  } catch {
-    return fallback; // backend asleep/offline: the portfolio still works
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-export async function fetchFormProjects(): Promise<Project[]> {
-  const rows = await getJson<ApiProject[]>("/projects", []);
-  return rows.map((p) => ({
-    id: `form-${p.id}`,
-    title: p.title,
-    description: p.description,
-    image: p.image,
-    tags: p.tags,
-    demoLink: p.demoLink,
-    codeLink: p.codeLink,
-    categories: p.categories.length ? p.categories : ["Full Stack"],
-    source: "form" as const,
-    featured: p.featured,
-  }));
-}
-
-export const fetchOverrides = () => getJson<Override[]>("/projects/overrides", []);
 
 export const projectKey = (p: Project) => normalizeUrl(p.codeLink) || p.id.toLowerCase();
 
 /** Is this project shown on the public portfolio? */
-export function isVisible(p: Project, o?: Override): boolean {
+export function isVisible(p: Project, o?: Override, mode: SyncSettings["githubMode"] = GITHUB_SYNC.mode): boolean {
   if (o && o.visible !== null && o.visible !== undefined) return o.visible; // your explicit choice always wins
-  if (p.source === "github") return GITHUB_SYNC.mode === "all" || !!p.autoShow;
+  if (p.source === "github") return mode === "all" || !!p.autoShow;
   return true; // curated + form projects are shown unless you hide them
 }
 
@@ -74,6 +32,7 @@ export function applyOverride(p: Project, o?: Override): Project {
     title: o.title || p.title,
     description: o.description || p.description,
     image: o.image || p.image,
+    important: o.important ?? p.important,
     categories: o.categories?.length ? o.categories : p.categories,
   };
 }
@@ -86,6 +45,8 @@ const rankOf = (p: Project) => Math.min(...p.categories.map((c) => RANK[c]), 9);
 
 export function sortProjects(list: Project[]): Project[] {
   return [...list].sort((a, b) => {
+    const imp = Number(!!b.important) - Number(!!a.important); // ★ important projects first
+    if (imp) return imp;
     const r = rankOf(a) - rankOf(b);
     if (r) return r;
     const f = Number(!!b.featured) - Number(!!a.featured);
@@ -112,28 +73,29 @@ export function dedupe(...groups: Project[][]): Project[] {
 }
 
 /** Public list: dedupe -> apply admin edits -> drop hidden / unapproved -> sort. */
-export function buildPublicProjects(all: Project[], overrides: Override[]): Project[] {
+export function buildPublicProjects(all: Project[], overrides: Override[], mode: SyncSettings["githubMode"] = GITHUB_SYNC.mode): Project[] {
   const map = new Map(overrides.map((o) => [normalizeUrl(o.key), o]));
   return sortProjects(
     all
       .map((p) => ({ p, o: map.get(projectKey(p)) }))
-      .filter(({ p, o }) => isVisible(p, o))
+      .filter(({ p, o }) => isVisible(p, o, mode))
       .map(({ p, o }) => applyOverride(p, o)),
   );
 }
 
-/** Everything (visible or not), used by the admin page. */
-export async function loadEverything() {
-  const [form, github, overrides] = await Promise.all([
-    fetchFormProjects(),
-    fetchGithubProjects({ forAdmin: true }),
-    fetchOverrides(),
-  ]);
-  return { all: dedupe(form, curatedProjects, github), overrides };
+/** Saved settings (public/portfolio-config.json) -> list form used by buildPublicProjects. */
+export function overridesFromConfig(cfg: PortfolioConfig): Override[] {
+  return Object.entries(cfg.overrides).map(([key, o]) => ({ key, ...o }));
+}
+
+/** Everything (visible or not), for the admin page. `force` = ask GitHub again instead of using the cache. */
+export async function loadAllRaw(formProjects: Project[], settings: SyncSettings, force = false) {
+  const github = await fetchGithubProjects({ forAdmin: true, enabled: settings.githubSync, username: settings.githubUsername, force });
+  return dedupe(formProjects, curatedProjects, github);
 }
 
 /**
- * Projects shown on the site = form-added + curated + GitHub, filtered by YOUR selection from /#admin.
+ * Projects shown on the site = added-in-admin + curated + GitHub, filtered by YOUR saved selection.
  * The curated list renders immediately; the rest streams in.
  */
 export function useProjects() {
@@ -142,11 +104,13 @@ export function useProjects() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchFormProjects(), fetchGithubProjects(), fetchOverrides()]).then(([form, github, overrides]) => {
+    (async () => {
+      const cfg = await fetchPublicConfig(); // your admin settings first (they say which GitHub user / mode to use)
+      const github = await fetchGithubProjects({ enabled: cfg.settings.githubSync, username: cfg.settings.githubUsername });
       if (cancelled) return;
-      setProjects(buildPublicProjects(dedupe(form, curatedProjects, github), overrides));
+      setProjects(buildPublicProjects(dedupe(cfg.projects, curatedProjects, github), overridesFromConfig(cfg), cfg.settings.githubMode));
       setLoading(false);
-    });
+    })();
     return () => {
       cancelled = true;
     };

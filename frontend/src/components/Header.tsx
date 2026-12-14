@@ -61,13 +61,11 @@ export const Header = () => {
         <div className="flex items-center justify-between h-16 pl-3 pr-2 sm:pl-5 sm:pr-3">
           {/* Logo */}
           <a href="#home" className="flex items-center gap-3 group" aria-label="Astha Pitambarwale - home">
-            <span className="w-9 h-9 rounded-xl to-indigo-600 p-0.5 flex items-center justify-center shadow-lg shadow-indigo-900/40 group-hover:rotate-6 transition-transform overflow-hidden">
-              <img
-                src="public/assets/profile.png"
-                alt="Astha Pitambarwale"
-                className="w-full h-full object-cover rounded-[10px]"
-              />
-            </span>
+            <img
+              src="/profile.png"
+              alt="A"
+              className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-indigo-900/40 group-hover:rotate-6 transition-transform"
+            />
             <span className="leading-tight hidden sm:block">
               <span className="block text-sm font-semibold text-white">Astha Pitambarwale</span>
               <span className="block text-[10px] tracking-widest uppercase text-slate-500">AI/ML · Full Stack</span>
