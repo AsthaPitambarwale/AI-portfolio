@@ -62,7 +62,7 @@ export const Header = () => {
           {/* Logo */}
           <a href="#home" className="flex items-center gap-3 group" aria-label="Astha Pitambarwale - home">
             <img
-              src="/profile.png"
+              src="./profile.png"
               alt="A"
               className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-indigo-900/40 group-hover:rotate-6 transition-transform"
             />

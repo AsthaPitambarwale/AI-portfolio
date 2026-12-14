@@ -6,6 +6,7 @@ It downloads those two public sources in the background (at start-up and then ev
 searchable card per project, including clickable links. Failures are ignored: the chatbot just keeps what it has.
 
 Environment variables (all optional - defaults match your repo):
+  GITHUB_TOKEN      optional GitHub personal access token to avoid API rate limits
   GITHUB_USERNAME   default AsthaPitambarwale
   CONFIG_REPO       default AsthaPitambarwale/AI-portfolio
   CONFIG_BRANCH     default main
@@ -41,7 +42,15 @@ _state = {"ts": 0.0, "running": False}
 
 
 def _get(url: str):
-    r = requests.get(url, timeout=8, headers={"Accept": "application/json", "User-Agent": "astha-portfolio-chatbot"})
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "astha-portfolio-chatbot",
+    }
+    token = os.getenv("GITHUB_TOKEN")
+    if token and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {token}"
+
+    r = requests.get(url, timeout=8, headers=headers)
     r.raise_for_status()
     return r.json()
 
@@ -92,7 +101,7 @@ def build_extra_texts() -> List[str]:
         return []
     repo = os.getenv("CONFIG_REPO", "AsthaPitambarwale/AI-portfolio")
     url = os.getenv("PORTFOLIO_CONFIG_URL") or (
-        f"https://raw.githubusercontent.com/{repo}/{os.getenv('CONFIG_BRANCH', 'main')}/"
+        f"https://githubusercontent.com{repo}/{os.getenv('CONFIG_BRANCH', 'main')}/"
         f"{os.getenv('CONFIG_PATH', 'frontend/public/portfolio-config.json')}"
     )
     user = os.getenv("GITHUB_USERNAME", "AsthaPitambarwale")
@@ -131,7 +140,7 @@ def build_extra_texts() -> List[str]:
     # 3) GitHub repos shown on the portfolio
     if sync_on:
         try:
-            repos = _get(f"https://api.github.com/users/{user}/repos?per_page=100&sort=pushed")
+            repos = _get(f"https://github.com{user}/repos?per_page=100&sort=pushed")
         except Exception as e:
             log.info("GitHub repo list not available (%s)", e)
             repos = []
