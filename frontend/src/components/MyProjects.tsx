@@ -17,6 +17,10 @@ import { iconForTag } from "../lib/techIcons";
 import { Spotlight } from "./Spotlight";
 import type { Category, Project } from "../types";
 
+// --------------------------------------------------
+// CONFIGURATION
+// --------------------------------------------------
+
 type Filter = "All" | "Important" | Category;
 
 const FILTERS: { key: Filter; label: string }[] = [
@@ -46,7 +50,7 @@ const hasLink = (url?: string) =>
   !!url && url.trim() !== "" && url.trim() !== "#";
 
 // --------------------------------------------------
-// PROJECT IMAGE
+// PROJECT IMAGE WITH FALLBACK
 // --------------------------------------------------
 
 function ProjectImage({ project }: { project: Project }) {
@@ -60,7 +64,8 @@ function ProjectImage({ project }: { project: Project }) {
 
   if (index >= candidates.length) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950">
+      <div className="absolute inset-0 flex items-center justify-center
+        bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950">
         <span className="text-7xl font-bold text-white/20">
           {project.title.charAt(0).toUpperCase()}
         </span>
@@ -85,8 +90,7 @@ function ProjectImage({ project }: { project: Project }) {
           setIndex((i) => i + 1);
         }}
         className={`absolute inset-0 w-full h-full object-cover object-top
-          transition-all duration-700
-          group-hover:scale-105
+          transition-all duration-700 group-hover:scale-105
           ${loaded ? "opacity-100" : "opacity-0"}`}
       />
     </>
@@ -94,7 +98,7 @@ function ProjectImage({ project }: { project: Project }) {
 }
 
 // --------------------------------------------------
-// PROJECT CARD
+// COMPACT PROJECT CARD
 // --------------------------------------------------
 
 function ProjectCard({ project }: { project: Project }) {
@@ -107,14 +111,14 @@ function ProjectCard({ project }: { project: Project }) {
 
   return (
     <Spotlight
-      className={`relative group h-full flex flex-col overflow-hidden
-        rounded-2xl border bg-slate-950/80
-        backdrop-blur-xl transition-all duration-500
-        hover:-translate-y-2 hover:shadow-2xl
+      className={`group relative flex flex-col h-full overflow-hidden
+        rounded-2xl border bg-[#101426]/90
+        transition-all duration-300
+        hover:-translate-y-1.5 hover:shadow-xl
         ${
           project.important
             ? "border-amber-400/30 hover:border-amber-400/70 hover:shadow-amber-500/10"
-            : "border-white/[0.08] hover:border-indigo-400/40 hover:shadow-indigo-500/10"
+            : "border-white/[0.08] hover:border-indigo-400/50 hover:shadow-indigo-500/10"
         }`}
     >
       {/* IMAGE */}
@@ -123,124 +127,104 @@ function ProjectCard({ project }: { project: Project }) {
 
         <ProjectImage project={project} />
 
-        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t
+          from-[#101426] via-transparent to-black/10" />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/20 opacity-80" />
-
-        {/* Featured badge */}
+        {/* FEATURED BADGE */}
 
         {project.important && (
-          <div className="absolute top-4 left-4 z-10">
-            <span className="inline-flex items-center gap-1.5
-              rounded-full px-3 py-1.5 text-[10px] font-bold
-              tracking-wide text-amber-100
-              border border-amber-300/30
-              bg-amber-500/20 backdrop-blur-xl">
-              <Sparkles size={12} />
-              FEATURED PROJECT
-            </span>
-          </div>
+          <span className="absolute top-3 left-3 z-10
+            flex items-center gap-1 px-2.5 py-1
+            rounded-full bg-amber-400/15
+            border border-amber-400/30
+            text-amber-300 text-[10px] font-bold backdrop-blur-md">
+            <Sparkles size={11} />
+            FEATURED
+          </span>
         )}
 
-        {/* Category badges */}
+        {/* CATEGORY BADGES */}
 
-        <div className="absolute bottom-4 left-4 z-10 flex flex-wrap gap-2">
+        <div className="absolute bottom-3 left-3 flex gap-1.5 flex-wrap">
           {cats.map((cat) => (
             <span
               key={cat}
-              className={`px-3 py-1 rounded-full text-[10px]
-                font-semibold ring-1 backdrop-blur-xl
-                ${BADGE[cat]}`}
+              className={`px-2.5 py-1 rounded-md text-[10px]
+                font-semibold ring-1 backdrop-blur-md ${BADGE[cat]}`}
             >
               {BADGE_LABEL[cat]}
             </span>
           ))}
         </div>
 
-        {/* External link indicator */}
-
-        {(hasDemo || hasCode) && (
-          <div className="absolute top-4 right-4 z-10
-            flex items-center justify-center w-9 h-9
-            rounded-full bg-black/40 border border-white/20
-            text-white backdrop-blur-xl
-            group-hover:bg-indigo-600 group-hover:border-indigo-400
-            transition-all duration-300">
-            <ArrowUpRight size={17} />
-          </div>
-        )}
+        <ArrowUpRight
+          size={17}
+          className="absolute top-3 right-3 text-white/80
+            group-hover:text-indigo-300 transition-colors"
+        />
       </div>
 
-      {/* CONTENT */}
+      {/* PROJECT DETAILS */}
 
-      <div className="flex flex-col flex-1 p-5 sm:p-6">
+      <div className="flex flex-col flex-1 p-4">
 
-        <div className="flex items-start justify-between gap-3">
+        <h3 className="text-base font-bold text-white
+          leading-snug line-clamp-1
+          group-hover:text-indigo-300 transition-colors">
+          {project.title}
+        </h3>
 
-          <h3 className="text-lg sm:text-xl font-bold text-white
-            tracking-tight leading-snug
-            group-hover:text-indigo-300 transition-colors">
-            {project.title}
-          </h3>
-
-          {project.important && (
-            <span className="text-amber-400 text-lg shrink-0">
-              ★
-            </span>
-          )}
-        </div>
-
-        <p className="text-sm text-slate-400 leading-relaxed mt-3
-          line-clamp-3 min-h-[3.75rem]">
+        <p className="text-xs text-slate-400 leading-relaxed
+          mt-2 line-clamp-2 min-h-[2.5rem]">
           {project.description || "Explore this project."}
         </p>
 
-        {/* TECHNOLOGIES */}
+        {/* TECHNOLOGY CHIPS */}
 
-        <div className="flex flex-wrap gap-2 mt-5">
-          {project.tags.slice(0, 5).map((tag) => {
+        <div className="flex flex-wrap gap-1.5 mt-3">
+          {project.tags.slice(0, 3).map((tag) => {
             const Icon = iconForTag(tag);
 
             return (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1.5
-                  px-2.5 py-1.5 rounded-lg
-                  bg-white/[0.04] border border-white/[0.06]
-                  text-[11px] text-slate-300"
+                className="flex items-center gap-1 px-2 py-1
+                  rounded-md bg-white/[0.04]
+                  border border-white/[0.06]
+                  text-[10px] text-slate-300"
               >
-                {Icon && <Icon className="text-indigo-400 text-sm" />}
+                {Icon && (
+                  <Icon className="text-indigo-400 text-xs" />
+                )}
                 {tag}
               </span>
             );
           })}
 
-          {project.tags.length > 5 && (
-            <span className="px-2.5 py-1.5 rounded-lg
-              bg-white/[0.04] text-[11px] text-slate-500">
-              +{project.tags.length - 5}
+          {project.tags.length > 3 && (
+            <span className="px-2 py-1 rounded-md
+              bg-white/[0.04] text-[10px] text-slate-500">
+              +{project.tags.length - 3}
             </span>
           )}
         </div>
 
-        {/* ACTIONS */}
+        {/* ACTION BUTTONS */}
 
-        <div className="flex items-center gap-3 mt-auto pt-6">
+        <div className="flex gap-2 mt-auto pt-4">
 
           {hasDemo && (
             <a
               href={project.demoLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 inline-flex items-center justify-center
-                gap-2 px-4 py-3 rounded-xl
-                bg-gradient-to-r from-indigo-600 to-violet-600
-                hover:from-indigo-500 hover:to-violet-500
-                text-white text-xs sm:text-sm font-semibold
-                shadow-lg shadow-indigo-950/30
-                transition-all duration-300"
+              className="flex-1 flex justify-center items-center
+                gap-1.5 py-2.5 rounded-lg
+                bg-indigo-600 hover:bg-indigo-500
+                text-white text-xs font-semibold
+                transition-colors"
             >
-              <ExternalLink size={15} />
+              <ExternalLink size={13} />
               Live Demo
             </a>
           )}
@@ -250,16 +234,14 @@ function ProjectCard({ project }: { project: Project }) {
               href={project.codeLink}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${hasDemo ? "flex-1" : "w-full"}
-                inline-flex items-center justify-center gap-2
-                px-4 py-3 rounded-xl
+              className="flex-1 flex justify-center items-center
+                gap-1.5 py-2.5 rounded-lg
                 bg-white/[0.04] border border-white/10
-                hover:bg-white/10 hover:border-white/30
-                text-white text-xs sm:text-sm font-semibold
-                transition-all duration-300`}
+                hover:bg-white/10 text-white text-xs
+                font-semibold transition-colors"
             >
-              <Github size={16} />
-              Source Code
+              <Github size={14} />
+              GitHub
             </a>
           )}
 
@@ -279,7 +261,7 @@ export const MyProjects = () => {
   const [filter, setFilter] = useState<Filter>("All");
   const [showAll, setShowAll] = useState(false);
 
-  // Prevent background scrolling and support Escape key.
+  // Modal keyboard and scroll handling
 
   useEffect(() => {
     if (!showAll) return;
@@ -288,7 +270,9 @@ export const MyProjects = () => {
     document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setShowAll(false);
+      if (event.key === "Escape") {
+        setShowAll(false);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -299,7 +283,7 @@ export const MyProjects = () => {
     };
   }, [showAll]);
 
-  // Filters with actual project counts.
+  // Dynamic filters and counts
 
   const visibleFilters = useMemo(() => {
     return FILTERS.map((f) => {
@@ -316,6 +300,8 @@ export const MyProjects = () => {
     }).filter((f) => f.key === "All" || f.count > 0);
   }, [projects]);
 
+  // Filter projects
+
   const filtered = useMemo(() => {
     if (filter === "All") return projects;
 
@@ -330,28 +316,34 @@ export const MyProjects = () => {
 
   const displayedProjects = filtered.slice(0, 6);
 
+  // Shared responsive grid
+
+  const gridClass =
+    "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 lg:gap-5";
+
   return (
     <>
       <section
         id="projects"
-        className="relative overflow-hidden py-24 sm:py-28
-          px-4 sm:px-6 lg:px-8
-          bg-[#080B16] text-white"
+        className="relative overflow-hidden py-16 sm:py-20
+          px-4 sm:px-6 lg:px-8 bg-[#080B16] text-white"
       >
 
-        {/* BACKGROUND LIGHT EFFECTS */}
+        {/* AMBIENT BACKGROUND */}
 
         <div className="absolute top-0 left-1/4 w-96 h-96
-          bg-indigo-600/10 blur-[130px] rounded-full pointer-events-none" />
+          bg-indigo-600/10 blur-[130px] rounded-full
+          pointer-events-none" />
 
         <div className="absolute bottom-0 right-0 w-96 h-96
-          bg-purple-600/10 blur-[130px] rounded-full pointer-events-none" />
+          bg-purple-600/10 blur-[130px] rounded-full
+          pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto">
 
-          {/* SECTION HEADER */}
+          {/* HEADER */}
 
-          <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="text-center max-w-3xl mx-auto mb-10">
 
             <div className="inline-flex items-center gap-2
               px-4 py-2 rounded-full mb-6
@@ -372,7 +364,7 @@ export const MyProjects = () => {
             </h2>
 
             <p className="text-slate-400 text-sm sm:text-base
-              leading-relaxed mt-6 max-w-2xl mx-auto">
+              leading-relaxed mt-5 max-w-2xl mx-auto">
               Exploring the intersection of Artificial Intelligence,
               Machine Learning and Full Stack Development.
               Here are some things I've been building.
@@ -381,13 +373,15 @@ export const MyProjects = () => {
             {/* PROJECT STATS */}
 
             <div className="flex items-center justify-center
-              flex-wrap gap-6 sm:gap-12 mt-9">
+              flex-wrap gap-6 sm:gap-12 mt-7">
 
               <div className="flex items-center gap-2">
                 <Layers3 size={18} className="text-indigo-400" />
                 <span className="text-sm text-slate-300">
-                  <strong className="text-white">{projects.length}</strong>
-                  {" "}Projects
+                  <strong className="text-white">
+                    {projects.length}
+                  </strong>{" "}
+                  Projects
                 </span>
               </div>
 
@@ -396,8 +390,8 @@ export const MyProjects = () => {
                 <span className="text-sm text-slate-300">
                   <strong className="text-white">
                     {projects.filter((p) => p.important).length}
-                  </strong>
-                  {" "}Featured
+                  </strong>{" "}
+                  Featured
                 </span>
               </div>
 
@@ -406,18 +400,18 @@ export const MyProjects = () => {
                 <span className="text-sm text-slate-300">
                   <strong className="text-white">
                     {visibleFilters.length - 1}
-                  </strong>
-                  {" "}Categories
+                  </strong>{" "}
+                  Categories
                 </span>
               </div>
 
             </div>
           </div>
 
-          {/* FILTERS */}
+          {/* FILTER BUTTONS */}
 
           <div className="flex items-center justify-center
-            gap-2 flex-wrap mb-12">
+            gap-2 flex-wrap mb-9">
 
             {visibleFilters.map(({ key, label, count }) => (
               <button
@@ -451,8 +445,8 @@ export const MyProjects = () => {
           {/* LOADING */}
 
           {loading && (
-            <div className="flex justify-center items-center gap-3
-              text-slate-400 text-sm mb-8">
+            <div className="flex justify-center items-center
+              gap-3 text-slate-400 text-sm mb-8">
               <Loader2 size={17} className="animate-spin text-indigo-400" />
               Syncing latest projects...
             </div>
@@ -461,36 +455,41 @@ export const MyProjects = () => {
           {/* PROJECT GRID */}
 
           {filtered.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2
-              xl:grid-cols-3 gap-6 lg:gap-8">
-
+            <div className={gridClass}>
               {displayedProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                />
               ))}
-
             </div>
           ) : (
-            <div className="text-center py-20 rounded-2xl
+            <div className="text-center py-16 rounded-2xl
               border border-white/10 bg-white/[0.02]">
-              <FolderOpen size={35} className="mx-auto mb-4 text-slate-600" />
+              <FolderOpen
+                size={35}
+                className="mx-auto mb-4 text-slate-600"
+              />
+
               <p className="text-slate-300 font-semibold">
                 No projects found.
               </p>
+
               <p className="text-slate-500 text-sm mt-2">
                 Try selecting another category.
               </p>
             </div>
           )}
 
-          {/* VIEW ALL */}
+          {/* VIEW ALL BUTTON */}
 
           {filtered.length > 6 && (
-            <div className="flex justify-center mt-14">
+            <div className="flex justify-center mt-10">
 
               <button
                 onClick={() => setShowAll(true)}
                 className="group inline-flex items-center gap-3
-                  px-8 py-4 rounded-full
+                  px-7 py-3.5 rounded-full
                   bg-white/[0.04] border border-white/10
                   hover:bg-indigo-600 hover:border-indigo-500
                   text-white text-sm font-semibold
@@ -529,7 +528,8 @@ export const MyProjects = () => {
 
             {/* MODAL HEADER */}
 
-            <div className="flex items-start justify-between gap-4 mb-10">
+            <div className="flex items-start justify-between
+              gap-4 mb-8">
 
               <div>
                 <span className="text-indigo-400 text-xs
@@ -563,19 +563,20 @@ export const MyProjects = () => {
 
             </div>
 
-            {/* MODAL GRID */}
+            {/* ALL PROJECTS GRID */}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2
-              xl:grid-cols-3 gap-6 lg:gap-8">
-
+            <div className={gridClass}>
               {filtered.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                />
               ))}
-
             </div>
 
-            <div className="text-center mt-16 pb-8">
-              <p className="text-slate-600 text-xs tracking-widest uppercase">
+            <div className="text-center mt-14 pb-8">
+              <p className="text-slate-600 text-xs
+                tracking-widest uppercase">
                 End of Collection · Thanks for Exploring
               </p>
             </div>
