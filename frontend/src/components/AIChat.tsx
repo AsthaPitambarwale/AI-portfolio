@@ -168,7 +168,7 @@ export default function AIChat({ isOpen, onClose }: Props) {
                   Astha's AI Assistant
                 </h2>
                 <p className="mt-1 text-[11px] font-medium tracking-wide text-purple-200/80">
-                  YOUR PERSONAL PORTFOLIO GUIDE
+                  HER PERSONAL PORTFOLIO GUIDE
                 </p>
               </div>
             </div>
