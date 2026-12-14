@@ -1,12 +1,63 @@
 {
   "version": 1,
-  "updatedAt": "",
+  "updatedAt": "2026-12-14T09:43:07.444Z",
   "settings": {
     "githubSync": true,
     "githubMode": "approved",
     "githubUsername": "AsthaPitambarwale"
   },
-  "overrides": {},
+  "overrides": {
+    "https://github.com/asthapitambarwale/spotify-mood-clustering": {
+      "visible": true,
+      "important": null,
+      "title": "",
+      "description": "",
+      "image": "/assets/projects/Spotify_AI.png",
+      "categories": [
+        "AI/ML"
+      ]
+    },
+    "https://github.com/asthapitambarwale/attensight-ai": {
+      "visible": true,
+      "important": true,
+      "title": "",
+      "description": "",
+      "image": "/assets/projects/AttenSigth.png",
+      "categories": [
+        "AI/ML"
+      ]
+    },
+    "https://github.com/asthapitambarwale/adverse-outcome-analytics": {
+      "visible": null,
+      "important": null,
+      "title": "",
+      "description": "",
+      "image": "/assets/projects/EDAnalytics.png",
+      "categories": []
+    }
+  },
   "projects": [],
-  "knownRepos": []
+  "knownRepos": [
+    "https://github.com/asthapitambarwale/ai-portfolio",
+    "https://github.com/asthapitambarwale/attensight-ai",
+    "https://github.com/asthapitambarwale/spotify-mood-clustering",
+    "https://github.com/asthapitambarwale/adverse-outcome-analytics",
+    "https://github.com/asthapitambarwale/campusfunda",
+    "https://github.com/asthapitambarwale/react-artworks",
+    "https://github.com/asthapitambarwale/gmail-to-sheets",
+    "https://github.com/asthapitambarwale/contact-manager",
+    "https://github.com/asthapitambarwale/acme-ui",
+    "https://github.com/asthapitambarwale/mean-crud-devops",
+    "https://github.com/asthapitambarwale/travel-luxvoyage",
+    "https://github.com/asthapitambarwale/codealpha_painting_ecommerce",
+    "https://github.com/asthapitambarwale/codealpha_rtc-app",
+    "https://github.com/asthapitambarwale/codealpha_mini_social-media-app",
+    "https://github.com/asthapitambarwale/astha-s-portfolio",
+    "https://github.com/asthapitambarwale/sct_sd_4",
+    "https://github.com/asthapitambarwale/sct_sd_3",
+    "https://github.com/asthapitambarwale/sct_sd_2",
+    "https://github.com/asthapitambarwale/sct_sd_1",
+    "https://github.com/asthapitambarwale/astha-resume",
+    "https://github.com/asthapitambarwale/purplestar.ac.in"
+  ]
 }
