@@ -101,7 +101,7 @@ def build_extra_texts() -> List[str]:
         return []
     repo = os.getenv("CONFIG_REPO", "AsthaPitambarwale/AI-portfolio")
     url = os.getenv("PORTFOLIO_CONFIG_URL") or (
-        f"https://githubusercontent.com{repo}/{os.getenv('CONFIG_BRANCH', 'main')}/"
+        repos = _get(f"https://github.com{user}/repos?per_page=100&sort=pushed")
         f"{os.getenv('CONFIG_PATH', 'frontend/public/portfolio-config.json')}"
     )
     user = os.getenv("GITHUB_USERNAME", "AsthaPitambarwale")
