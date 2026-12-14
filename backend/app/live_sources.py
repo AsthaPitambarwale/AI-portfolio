@@ -111,7 +111,7 @@ def build_extra_texts() -> List[str]:
     repo = os.getenv("CONFIG_REPO", "AsthaPitambarwale/AI-portfolio")
     branch = os.getenv("CONFIG_BRANCH", "main")
     cfg_path = os.getenv("CONFIG_PATH", "frontend/public/portfolio-config.json")
-    default_url = "/".join(["https://githubusercontent.com", repo, branch, cfg_path])
+    default_url = f"https://githubusercontent.com{repo}/{branch}/{cfg_path}"
     url = os.getenv("PORTFOLIO_CONFIG_URL") or default_url
     user = os.getenv("GITHUB_USERNAME", "AsthaPitambarwale")
 
