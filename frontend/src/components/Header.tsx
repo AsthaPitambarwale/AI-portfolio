@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useTheme } from "../hooks/useTheme";
+import profileImg from "../assets/profile.png";
 
 const NAV = [
   { id: "home", label: "Home" },
@@ -62,8 +63,8 @@ export const Header = () => {
           {/* Logo */}
           <a href="#home" className="flex items-center gap-3 group" aria-label="Astha Pitambarwale - home">
             <img
-              src="./profile.png"
-              alt="A"
+              src={profileImg}
+              alt="Astha"
               className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-indigo-900/40 group-hover:rotate-6 transition-transform"
             />
             <span className="leading-tight hidden sm:block">
@@ -137,8 +138,8 @@ export const Header = () => {
                   href={`#${id}`}
                   onClick={() => setIsMenuOpen(false)}
                   className={`px-4 py-3 text-sm rounded-xl border transition-all ${id === active
-                      ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-400"
-                      : "border-slate-800 bg-slate-900/60 text-slate-300 hover:border-indigo-500/40"
+                    ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-400"
+                    : "border-slate-800 bg-slate-900/60 text-slate-300 hover:border-indigo-500/40"
                     }`}
                 >
                   {label}
