@@ -82,7 +82,7 @@ export const Header = () => {
   }, []);
 
   return (
-    <header className="sticky top-4 z-50 px-3 sm:px-6">
+    <header className="sticky top-0 z-50 bg-[#f8fafc] px-3 pt-4 sm:px-6 dark:bg-slate-950 transition-colors duration-300">
       <div
         className={`max-w-5xl mx-auto border backdrop-blur-xl transition-all duration-300 ${isMenuOpen ? "rounded-3xl" : "rounded-full"
           } ${dark
