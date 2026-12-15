@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T09:43:07.444Z",
+  "updatedAt": "2026-12-15T06:18:12.059Z",
   "settings": {
     "githubSync": true,
     "githubMode": "approved",
@@ -34,10 +34,21 @@
       "description": "",
       "image": "/assets/projects/EDAnalytics.png",
       "categories": []
+    },
+    "https://github.com/asthapitambarwale/bnpl_buynowpaylater": {
+      "visible": true,
+      "important": true,
+      "title": "",
+      "description": "",
+      "image": "",
+      "categories": [
+        "AI/ML"
+      ]
     }
   },
   "projects": [],
   "knownRepos": [
+    "https://github.com/asthapitambarwale/bnpl_buynowpaylater",
     "https://github.com/asthapitambarwale/ai-portfolio",
     "https://github.com/asthapitambarwale/attensight-ai",
     "https://github.com/asthapitambarwale/spotify-mood-clustering",
