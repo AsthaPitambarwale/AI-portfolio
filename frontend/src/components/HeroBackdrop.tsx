@@ -15,6 +15,7 @@ import {
  * Scattered, slowly floating ML / DL / NLP / GenAI animations behind the hero text.
  * Purely decorative: aria-hidden, pointer-events-none, hidden on small screens (chips only).
  */
+
 interface Tile {
   x: string;
   y: string;
@@ -69,7 +70,7 @@ export function HeroBackdrop() {
         {DOTS.map((d, i) => (
           <span
             key={i}
-            className="absolute rounded-full bg-indigo-400/40 animate-pulse"
+            className="absolute rounded-full bg-indigo-400/30 dark:bg-indigo-400/40 animate-pulse"
             style={{
               left: d.x,
               top: d.y,
@@ -84,7 +85,7 @@ export function HeroBackdrop() {
         {CHIPS.map((c) => (
           <span
             key={c.t}
-            className="animate-float-slow absolute hidden md:block rounded-lg border border-indigo-400/20 bg-indigo-500/[0.06] px-3 py-1.5 font-mono text-[10px] sm:text-xs text-indigo-300/80 shadow-sm backdrop-blur-sm dark:border-indigo-500/20 dark:bg-indigo-500/[0.05] dark:text-indigo-300/70"
+            className="animate-float-slow absolute hidden md:block rounded-lg border border-indigo-300/40 bg-white/80 px-3 py-1.5 font-mono text-[10px] text-indigo-700 shadow-sm backdrop-blur-sm sm:text-xs dark:border-indigo-500/20 dark:bg-indigo-500/[0.05] dark:text-indigo-300/70"
             style={{
               left: c.x,
               top: c.y,
@@ -101,7 +102,7 @@ export function HeroBackdrop() {
         {TILES.map(({ x, y, w, label, Anim, rot, dur, delay, className }) => (
           <div
             key={label}
-            className={`animate-float-slow absolute hidden md:block rounded-2xl border border-indigo-400/20 bg-white/60 p-2.5 shadow-lg shadow-indigo-950/[0.04] backdrop-blur-md opacity-80 transition-colors dark:border-indigo-500/20 dark:bg-slate-900/50 dark:shadow-black/10 ${className ?? ""}`}
+            className={`animate-float-slow absolute hidden md:block rounded-2xl border border-indigo-200/70 bg-white/85 p-2.5 shadow-lg shadow-indigo-950/[0.05] backdrop-blur-md opacity-90 transition-colors dark:border-indigo-500/20 dark:bg-slate-900/50 dark:shadow-black/10 dark:opacity-80 ${className ?? ""}`}
             style={{
               left: x,
               top: y,
@@ -115,15 +116,15 @@ export function HeroBackdrop() {
               <Anim />
             </div>
 
-            <p className="mt-2 text-center text-[9px] font-semibold uppercase tracking-widest text-indigo-600/80 dark:text-indigo-300/80">
+            <p className="mt-2 text-center text-[9px] font-semibold uppercase tracking-widest text-indigo-700/80 dark:text-indigo-300/80">
               {label}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Center vignette keeps hero text readable */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--color-slate-950)_0%,transparent_62%)] opacity-80" />
+      {/* Soft center overlay: bright in light mode, subtle dark glow in dark mode */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(248,250,252,0.12)_0%,transparent_65%)] opacity-40 dark:bg-[radial-gradient(ellipse_at_center,rgba(2,6,23,0.55)_0%,transparent_65%)] dark:opacity-80" />
     </div>
   );
 }
