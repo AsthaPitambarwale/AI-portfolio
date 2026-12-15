@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   ExternalLink,
@@ -209,16 +210,17 @@ function ProjectCard({ project }: { project: Project }) {
       {/* CARD CONTENT */}
 
       <div className="flex flex-col flex-1 p-4 sm:p-5">
+
         {/* TITLE */}
 
         <div className="flex items-start justify-between gap-2">
           <h3
             className="text-[15px] sm:text-base
               font-bold tracking-tight leading-snug
-              text-slate-900 dark:text-white
+              !text-slate-900 dark:!text-white
               line-clamp-2 min-h-[2.5rem]
-              group-hover:text-indigo-600
-              dark:group-hover:text-indigo-300
+              group-hover:!text-indigo-600
+              dark:group-hover:!text-indigo-300
               transition-colors"
           >
             {project.title}
@@ -445,6 +447,7 @@ export const MyProjects = () => {
         />
 
         <div className="relative max-w-7xl mx-auto">
+
           {/* HEADER */}
 
           <div className="text-center max-w-3xl mx-auto mb-10">
@@ -465,7 +468,7 @@ export const MyProjects = () => {
             <h2
               className="text-4xl sm:text-5xl md:text-6xl
                 font-bold tracking-tight leading-tight
-                text-slate-900 dark:text-white"
+                !text-slate-900 dark:!text-white"
             >
               Turning Ideas Into{" "}
               <span
@@ -499,6 +502,7 @@ export const MyProjects = () => {
                   size={17}
                   className="text-indigo-600 dark:text-indigo-400"
                 />
+
                 <span className="text-sm text-slate-600 dark:text-slate-300">
                   <strong className="text-slate-900 dark:text-white">
                     {projects.length}
@@ -512,6 +516,7 @@ export const MyProjects = () => {
                   size={17}
                   className="text-amber-500"
                 />
+
                 <span className="text-sm text-slate-600 dark:text-slate-300">
                   <strong className="text-slate-900 dark:text-white">
                     {projects.filter((p) => p.important).length}
@@ -525,6 +530,7 @@ export const MyProjects = () => {
                   size={17}
                   className="text-violet-600 dark:text-violet-400"
                 />
+
                 <span className="text-sm text-slate-600 dark:text-slate-300">
                   <strong className="text-slate-900 dark:text-white">
                     {visibleFilters.length - 1}
@@ -665,6 +671,7 @@ export const MyProjects = () => {
               px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
             onClick={(e) => e.stopPropagation()}
           >
+
             {/* MODAL HEADER */}
 
             <div
@@ -681,7 +688,7 @@ export const MyProjects = () => {
 
                 <h2
                   className="text-3xl sm:text-4xl
-                    font-bold text-slate-900 dark:text-white mt-3"
+                    font-bold !text-slate-900 dark:!text-white mt-3"
                 >
                   All Projects
                 </h2>
