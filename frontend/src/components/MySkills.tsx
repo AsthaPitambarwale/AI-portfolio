@@ -1,21 +1,60 @@
+
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Brain, Search, Sigma, Sparkles } from "lucide-react";
 import { FaCss3Alt } from "react-icons/fa";
+
 import {
-  SiBootstrap, SiCplusplus, SiDjango, SiDocker, SiExpress, SiFastapi, SiFirebase, SiFlask, SiGit, SiGithub,
-  SiHtml5, SiHuggingface, SiJavascript, SiJupyter, SiKeras, SiLaravel, SiMongodb, SiMysql, SiNextdotjs,
-  SiNodedotjs, SiNumpy, SiOpencv, SiPandas, SiPhp, SiPlotly, SiPostman, SiPython, SiPytorch, SiReact,
-  SiScikitlearn, SiScipy, SiTailwindcss, SiTensorflow, SiTypescript, SiVercel, SiVite,
+  SiBootstrap,
+  SiCplusplus,
+  SiDjango,
+  SiDocker,
+  SiExpress,
+  SiFastapi,
+  SiFirebase,
+  SiFlask,
+  SiGit,
+  SiGithub,
+  SiHtml5,
+  SiHuggingface,
+  SiJavascript,
+  SiJupyter,
+  SiKeras,
+  SiLaravel,
+  SiMongodb,
+  SiMysql,
+  SiNextdotjs,
+  SiNodedotjs,
+  SiNumpy,
+  SiOpencv,
+  SiPandas,
+  SiPhp,
+  SiPlotly,
+  SiPostman,
+  SiPython,
+  SiPytorch,
+  SiReact,
+  SiScikitlearn,
+  SiScipy,
+  SiTailwindcss,
+  SiTensorflow,
+  SiTypescript,
+  SiVercel,
+  SiVite,
 } from "react-icons/si";
+
 import type { IconComponent } from "../lib/techIcons";
 import { Spotlight } from "./Spotlight";
+
+// --------------------------------------------------
+// TYPES
+// --------------------------------------------------
 
 interface Skill {
   name: string;
   note: string;
   icon: IconComponent;
-  color: string; // brand colour of the icon
+  color: string;
 }
 
 interface Group {
@@ -25,13 +64,18 @@ interface Group {
   skills: Skill[];
 }
 
+// --------------------------------------------------
+// CONFIGURATION
+// --------------------------------------------------
+
 const NEUTRAL = "#94a3b8";
 
 const GROUPS: Group[] = [
   {
     key: "ai",
     label: "AI · ML · GenAI",
-    blurb: "What I'm sharpening at C-DAC: models, deep learning, LLMs and shipping them.",
+    blurb:
+      "What I'm sharpening at C-DAC: models, deep learning, LLMs and shipping them.",
     skills: [
       { name: "Python", note: "Core language", icon: SiPython, color: "#3b82f6" },
       { name: "scikit-learn", note: "Classical ML", icon: SiScikitlearn, color: "#f7931e" },
@@ -99,73 +143,232 @@ const GROUPS: Group[] = [
   },
 ];
 
+// --------------------------------------------------
+// MAIN SKILLS COMPONENT
+// --------------------------------------------------
+
 export default function MySkills() {
-  const [tab, setTab] = useState(GROUPS[0].key); // AI/ML first
+  const [tab, setTab] = useState(GROUPS[0].key);
+
   const group = GROUPS.find((g) => g.key === tab) ?? GROUPS[0];
 
   return (
-    <section id="skills" className="py-24 px-4 sm:px-6 lg:px-8 bg-slate-950 text-white">
-      <div className="max-w-6xl mx-auto">
-        {/* Heading */}
+    <section
+      id="skills"
+      className="relative overflow-hidden py-20 sm:py-24
+        px-4 sm:px-6 lg:px-8
+        bg-slate-50 dark:bg-slate-950
+        text-slate-900 dark:text-white
+        transition-colors duration-300"
+    >
+      {/* BACKGROUND EFFECTS */}
+
+      <div
+        className="absolute top-0 left-1/4
+          w-80 h-80 rounded-full
+          bg-indigo-400/10 dark:bg-indigo-600/10
+          blur-[120px] pointer-events-none"
+      />
+
+      <div
+        className="absolute bottom-0 right-0
+          w-80 h-80 rounded-full
+          bg-purple-400/10 dark:bg-purple-600/10
+          blur-[120px] pointer-events-none"
+      />
+
+      <div className="relative max-w-6xl mx-auto">
+
+        {/* HEADING */}
+
         <div className="text-center mb-10">
-          <p className="text-xs tracking-[0.3em] uppercase text-indigo-400 mb-3">Toolkit</p>
-          <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">
-            My Skills
+          <div
+            className="inline-flex items-center gap-2
+              px-4 py-2 rounded-full mb-5
+              bg-indigo-50 border border-indigo-100
+              text-indigo-700
+              dark:bg-indigo-500/10
+              dark:border-indigo-400/20
+              dark:text-indigo-300
+              text-xs font-semibold tracking-widest uppercase"
+          >
+            <Sparkles size={14} />
+            Toolkit
+          </div>
+
+          <h2
+            className="text-4xl sm:text-5xl md:text-6xl
+              font-bold tracking-tight
+              !text-slate-900 dark:!text-white"
+          >
+            My{" "}
+            <span
+              className="bg-gradient-to-r
+                from-purple-600 via-indigo-600 to-fuchsia-600
+                dark:from-purple-400 dark:via-indigo-400 dark:to-fuchsia-400
+                bg-clip-text text-transparent"
+            >
+              Skills.
+            </span>
           </h2>
-          <p className="text-slate-400 mt-4 text-sm max-w-xl mx-auto">
+
+          <p
+            className="text-sm sm:text-base
+              text-slate-500 dark:text-slate-400
+              mt-4 max-w-xl mx-auto leading-relaxed"
+          >
             From training models to shipping them as full stack products.
           </p>
         </div>
 
-        {/* Tabs */}
+        {/* CATEGORY TABS */}
+
         <div className="flex justify-center mb-4">
-          <div role="tablist" className="inline-flex flex-wrap justify-center gap-1 p-1.5 rounded-2xl bg-slate-900 border border-slate-800">
+          <div
+            role="tablist"
+            aria-label="Skill categories"
+            className="inline-flex flex-wrap justify-center gap-1.5
+              p-1.5 rounded-2xl
+              bg-white border border-slate-200 shadow-sm
+              dark:bg-slate-900
+              dark:border-white/[0.08]
+              dark:shadow-black/20"
+          >
             {GROUPS.map((g) => (
               <button
                 key={g.key}
                 role="tab"
                 aria-selected={tab === g.key}
                 onClick={() => setTab(g.key)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
-                  tab === g.key
-                    ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-indigo-900/30"
-                    : "text-slate-400 hover:text-white"
-                }`}
+                className={`px-4 py-2.5 rounded-xl
+                  text-xs sm:text-sm font-medium
+                  transition-all duration-300
+                  ${
+                    tab === g.key
+                      ? "bg-gradient-to-r from-purple-600 to-indigo-600 !text-white shadow-lg shadow-indigo-500/20"
+                      : "text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/[0.06]"
+                  }`}
               >
                 {g.label}
-                <span className="ml-1.5 opacity-60 text-[10px]">{g.skills.length}</span>
+
+                <span className="ml-1.5 opacity-60 text-[10px]">
+                  {g.skills.length}
+                </span>
               </button>
             ))}
           </div>
         </div>
-        <p className="text-center text-xs text-slate-500 mb-10">{group.blurb}</p>
 
-        {/* Cards */}
-        <div key={group.key} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {/* CATEGORY DESCRIPTION */}
+
+        <motion.p
+          key={group.key}
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="text-center text-xs sm:text-sm
+            text-slate-500 dark:text-slate-400
+            mb-10"
+        >
+          {group.blurb}
+        </motion.p>
+
+        {/* SKILL CARDS */}
+
+        <motion.div
+          key={group.key + "-skills"}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          className="grid grid-cols-2 sm:grid-cols-3
+            md:grid-cols-4 lg:grid-cols-5 gap-4"
+        >
           {group.skills.map((s, i) => {
             const Icon = s.icon;
+
             return (
               <motion.div
                 key={s.name}
                 initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.35, delay: i * 0.04 }}
+                transition={{
+                  duration: 0.35,
+                  delay: i * 0.04,
+                }}
                 whileHover={{ y: -6 }}
+                className="h-full"
               >
-                <Spotlight className="h-full rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-md p-5 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-900/20 transition-colors">
+                <Spotlight
+                  className="h-full rounded-2xl
+                    border border-slate-200
+                    bg-white
+                    p-5
+                    shadow-sm
+                    hover:border-indigo-300
+                    hover:shadow-xl
+                    hover:shadow-indigo-500/10
+                    transition-all duration-300
+                    dark:border-white/[0.08]
+                    dark:bg-slate-900/70
+                    dark:hover:border-indigo-500/50
+                    dark:hover:shadow-indigo-900/20
+                    backdrop-blur-md"
+                >
+                  {/* ICON */}
+
                   <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
-                    style={{ backgroundColor: `${s.color}22`, boxShadow: `inset 0 0 0 1px ${s.color}33` }}
+                    className="w-12 h-12 rounded-xl
+                      flex items-center justify-center mb-4"
+                    style={{
+                      backgroundColor: `${s.color}22`,
+                      boxShadow: `inset 0 0 0 1px ${s.color}33`,
+                    }}
                   >
-                    <Icon className="text-2xl" style={{ color: s.color }} />
+                    <Icon
+                      className="text-2xl"
+                      style={{ color: s.color }}
+                    />
                   </div>
-                  <h3 className="font-semibold text-sm text-white">{s.name}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">{s.note}</p>
+
+                  {/* SKILL NAME */}
+
+                  <h3
+                    className="font-semibold text-sm
+                      !text-slate-900 dark:!text-white
+                      tracking-tight"
+                  >
+                    {s.name}
+                  </h3>
+
+                  {/* SKILL DESCRIPTION */}
+
+                  <p
+                    className="text-xs
+                      text-slate-500 dark:text-slate-400
+                      mt-1 leading-relaxed"
+                  >
+                    {s.note}
+                  </p>
                 </Spotlight>
               </motion.div>
             );
           })}
+        </motion.div>
+
+        {/* BOTTOM DECORATION */}
+
+        <div className="flex justify-center mt-12">
+          <div
+            className="flex items-center gap-2
+              text-xs tracking-wider uppercase
+              text-slate-400 dark:text-slate-500"
+          >
+            <Sparkles size={13} className="text-indigo-500" />
+            Always Learning · Always Building
+            <Sparkles size={13} className="text-purple-500" />
+          </div>
         </div>
+
       </div>
     </section>
   );

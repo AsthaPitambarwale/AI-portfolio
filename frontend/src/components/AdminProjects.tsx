@@ -43,7 +43,7 @@ interface Draft {
 }
 
 const field =
-  "w-full px-4 py-3 bg-slate-900 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition-all";
+  "w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 shadow-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-500/30 transition-all";
 
 function loadTarget(): RepoTarget {
   try {
@@ -93,10 +93,10 @@ function ImagePicker({ value, onChange, staged, onStage, repoImages, onError }: 
   const hasPreview = value && value !== "live";
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+    <div className="space-y-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 p-4 shadow-sm">
       <p className="text-xs text-slate-400">Project image</p>
       <div className="flex gap-4 items-start">
-        <div className="w-32 h-20 shrink-0 rounded-lg overflow-hidden border border-slate-800 bg-slate-900 flex items-center justify-center text-[10px] text-slate-500 text-center p-1">
+        <div className="w-32 h-20 shrink-0 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-[10px] text-slate-500 text-center p-1">
           {hasPreview ? (
             <img src={src} alt="preview" className="w-full h-full object-cover" onError={() => !broken && value.startsWith("/assets/") && setBroken(true)} />
           ) : value === "live" ? (
@@ -112,8 +112,8 @@ function ImagePicker({ value, onChange, staged, onStage, repoImages, onError }: 
             <button type="button" onClick={() => fileRef.current?.click()} disabled={working} className="px-3 py-2 rounded-lg text-xs border border-indigo-500/50 text-indigo-300 hover:bg-indigo-500/10 inline-flex items-center gap-1.5">
               {working ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />} Upload from computer
             </button>
-            <button type="button" onClick={() => onChange("live")} className="px-3 py-2 rounded-lg text-xs border border-slate-700 text-slate-300 hover:border-indigo-500">Use live-site screenshot</button>
-            <button type="button" onClick={() => onChange("")} className="px-3 py-2 rounded-lg text-xs border border-slate-700 text-slate-400 hover:border-red-500/60">Automatic</button>
+            <button type="button" onClick={() => onChange("live")} className="px-3 py-2 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-500">Use live-site screenshot</button>
+            <button type="button" onClick={() => onChange("")} className="px-3 py-2 rounded-lg text-xs border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-red-500/60">Automatic</button>
           </div>
           {repoImages.length > 0 && (
             <select className={`${field} py-2`} value={repoImages.includes(value) ? value : ""} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="Pick an image already in your repo">
@@ -403,24 +403,24 @@ export default function AdminProjects() {
   const shownCount = raw.filter(shownNow).length;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white px-4 py-10 pb-36">
-      <div className="max-w-3xl mx-auto">
-        <a href="#home" onClick={() => (window.location.hash = "")} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-indigo-400 mb-6">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100 to-white dark:from-slate-950 dark:via-slate-950 dark:to-[#090b16] text-slate-900 dark:text-white px-4 py-8 sm:py-10 pb-36">
+      <div className="max-w-4xl mx-auto">
+        <a href="#home" onClick={() => (window.location.hash = "")} className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 mb-6 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back to portfolio
         </a>
-        <div className="flex items-start justify-between gap-4 mb-2">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">Project manager</h1>
-          {unlocked && <button onClick={signOut} className="text-xs text-slate-500 hover:text-red-400 mt-2">Sign out</button>}
+        <div className="flex items-start justify-between gap-4 mb-3">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-purple-500 to-indigo-500 bg-clip-text text-transparent">Project manager</h1>
+          {unlocked && <button onClick={signOut} className="text-xs text-slate-500 hover:text-red-500 dark:hover:text-red-400 mt-2">Sign out</button>}
         </div>
-        <p className="text-slate-400 text-sm mb-8">
+        <p className="text-slate-600 dark:text-slate-400 text-sm leading-6 mb-8 max-w-2xl">
           Choose which projects appear, mark important ones ★, set images and categories, and control GitHub sync. Everything is saved into your GitHub repo, so it is permanent.
         </p>
 
-        {msg && <div className={`mb-6 px-4 py-3 rounded-xl text-sm border ${msg.ok ? "bg-green-950/40 border-green-800 text-green-200" : "bg-red-950/40 border-red-900 text-red-200"}`}>{msg.text}</div>}
+        {msg && <div className={`mb-6 px-4 py-3.5 rounded-2xl text-sm border shadow-sm ${msg.ok ? "bg-green-950/40 border-green-800 text-green-200" : "bg-red-950/40 border-red-900 text-red-200"}`}>{msg.text}</div>}
 
         {/* ---------------------------------------------------------------- live check after publishing */}
         {live && (
-          <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-sm space-y-2">
+          <div className="mb-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/70 p-5 text-sm space-y-3 shadow-sm">
             <p className="font-medium">Is it live? (checks every few seconds)</p>
             <p className="flex items-center gap-2 text-green-400"><Check className="w-4 h-4" /> Saved to GitHub {commitUrl && <a href={commitUrl} target="_blank" rel="noopener noreferrer" className="underline text-indigo-400">view commit</a>}</p>
             <p className={`flex items-center gap-2 ${live.raw ? "text-green-400" : "text-amber-400"}`}>
@@ -436,7 +436,7 @@ export default function AdminProjects() {
         )}
 
         {!unlocked ? (
-          <div className="space-y-4 bg-slate-900/70 p-6 rounded-2xl border border-slate-800">
+          <div className="space-y-5 bg-white/90 dark:bg-slate-900/70 p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg shadow-slate-200/50 dark:shadow-black/10">
             <div>
               <label className="text-sm text-slate-300">GitHub token</label>
               <p className="text-xs text-slate-500 mt-1 mb-2">
@@ -447,7 +447,7 @@ export default function AdminProjects() {
                 <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember on this device (only tick on your own computer)
               </label>
             </div>
-            <button onClick={() => setShowSettings(!showSettings)} className="text-xs text-slate-400 hover:text-indigo-400 inline-flex items-center gap-1.5">
+            <button onClick={() => setShowSettings(!showSettings)} className="text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 inline-flex items-center gap-1.5">
               <Settings className="w-3.5 h-3.5" /> {showSettings ? "Hide" : "Repo"} settings ({target.repo} · {target.branch})
             </button>
             {showSettings && (
@@ -463,7 +463,7 @@ export default function AdminProjects() {
           </div>
         ) : (
           <>
-            <div className="inline-flex gap-1 p-1.5 rounded-2xl bg-slate-900 border border-slate-800 mb-6">
+            <div className="inline-flex gap-1 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6 shadow-sm">
               {([["manage", `Manage projects (${shownCount} shown)`], ["add", editingId ? "Edit project" : "Add new project"]] as const).map(([k, label]) => (
                 <button key={k} onClick={() => setTab(k)} className={`px-4 py-2 rounded-xl text-sm transition ${tab === k ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white" : "text-slate-400 hover:text-white"}`}>
                   {label}
@@ -474,7 +474,7 @@ export default function AdminProjects() {
             {tab === "manage" && (
               <>
                 {/* ---------------------------------------------------------- GitHub sync controls */}
-                <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+                <div className="mb-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/70 p-5 sm:p-6 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-medium text-sm flex items-center gap-2"><Github className="w-4 h-4" /> GitHub synchronisation</p>
                     <button
@@ -522,7 +522,7 @@ export default function AdminProjects() {
 
                 <div className="flex flex-wrap gap-2 mb-5 text-xs">
                   {([["github", true, "Show all GitHub"], ["github", false, "Hide all GitHub"], ["curated", false, "Hide all Curated"], ["curated", true, "Show all Curated"]] as const).map(([src, vis, label]) => (
-                    <button key={label} onClick={() => bulk(src, vis)} className="px-3 py-1.5 rounded-full border border-slate-700 text-slate-300 hover:border-indigo-500">{label}</button>
+                    <button key={label} onClick={() => bulk(src, vis)} className="px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-500">{label}</button>
                   ))}
                 </div>
 
@@ -535,7 +535,7 @@ export default function AdminProjects() {
                     const isOpen = openKey === key;
                     const star = eff.important === true;
                     return (
-                      <div key={key} className={`rounded-2xl border bg-slate-900/70 p-4 transition ${star ? "border-amber-400/50" : "border-slate-800"} ${shown ? "" : "opacity-60"}`}>
+                      <div key={key} className={`rounded-2xl border bg-white/90 dark:bg-slate-900/70 p-4 sm:p-5 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 ${star ? "border-amber-400/50" : "border-slate-200 dark:border-slate-800"} ${shown ? "" : "opacity-60"}`}>
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="font-medium text-sm truncate flex items-center gap-2">
@@ -557,14 +557,14 @@ export default function AdminProjects() {
                             )}
                             {p.source === "form" ? (
                               <>
-                                <button onClick={() => editFormProject(p)} aria-label="Edit" className="p-2 text-slate-400 hover:text-indigo-400"><Pencil className="w-4 h-4" /></button>
+                                <button onClick={() => editFormProject(p)} aria-label="Edit" className="p-2 text-slate-500 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400"><Pencil className="w-4 h-4" /></button>
                                 <button onClick={() => removeFormProject(p)} aria-label="Remove" className="p-2 text-slate-400 hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
                               </>
                             ) : (
                               <button
                                 onClick={() => patchOverride(p, { visible: !shownNow(p) })}
                                 aria-pressed={shown}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${shown ? "bg-green-500/10 border-green-500/40 text-green-400" : "border-slate-700 text-slate-400 hover:border-indigo-500"}`}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${shown ? "bg-green-500/10 border-green-500/40 text-green-400" : "border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-indigo-500"}`}
                               >
                                 {shown ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                                 {shown ? "Shown" : "Hidden"}
@@ -585,7 +585,7 @@ export default function AdminProjects() {
                                 setOpenKey(isOpen ? null : key);
                                 setDraft({ title: ov?.title ?? "", description: ov?.description ?? "", image: ov?.image ?? "" });
                               }}
-                              className="ml-auto text-xs text-slate-400 hover:text-indigo-400 inline-flex items-center gap-1"
+                              className="ml-auto text-xs text-slate-500 dark:text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 inline-flex items-center gap-1"
                             >
                               <Pencil className="w-3.5 h-3.5" /> {isOpen ? "Close" : "Edit details & image"}
                             </button>
@@ -593,13 +593,13 @@ export default function AdminProjects() {
                         )}
 
                         {isOpen && (
-                          <div className="mt-4 space-y-3 border-t border-slate-800 pt-4">
+                          <div className="mt-4 space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
                             <input className={field} placeholder={`Title (default: ${p.title})`} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
                             <textarea className={`${field} resize-none`} rows={2} placeholder="Description (leave empty to keep the original)" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
                             <ImagePicker value={draft.image} onChange={(v) => setDraft({ ...draft, image: v })} staged={staged} onStage={stage} repoImages={repoImages} onError={(t) => say(false, t)} />
                             <div className="flex gap-2">
                               <button onClick={() => { patchOverride(p, draft); setOpenKey(null); }} className="px-4 py-2 rounded-xl text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white">Apply</button>
-                              <button onClick={() => resetOverride(p)} className="px-4 py-2 rounded-xl text-sm border border-slate-700 text-slate-300 inline-flex items-center gap-1.5"><RotateCcw className="w-3.5 h-3.5" /> Reset to default</button>
+                              <button onClick={() => resetOverride(p)} className="px-4 py-2 rounded-xl text-sm border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 inline-flex items-center gap-1.5"><RotateCcw className="w-3.5 h-3.5" /> Reset to default</button>
                             </div>
                           </div>
                         )}
@@ -612,7 +612,7 @@ export default function AdminProjects() {
 
             {tab === "add" && (
               <>
-                <div className="mb-6 bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+                <div className="mb-6 bg-white/85 dark:bg-slate-900/70 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
                   <label className="text-sm text-slate-300 flex items-center gap-2 mb-2"><Github className="w-4 h-4" /> Quick fill from a GitHub repo URL (optional)</label>
                   <div className="flex gap-2">
                     <input className={field} value={ghUrl} onChange={(e) => setGhUrl(e.target.value)} placeholder="https://github.com/AsthaPitambarwale/my-ml-project" />
@@ -620,7 +620,7 @@ export default function AdminProjects() {
                   </div>
                 </div>
 
-                <form onSubmit={submit} className="space-y-4 bg-slate-900/70 p-6 rounded-2xl border border-slate-800">
+                <form onSubmit={submit} className="space-y-5 bg-white/90 dark:bg-slate-900/70 p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg shadow-slate-200/50 dark:shadow-black/10">
                   <input className={field} required maxLength={120} placeholder="Project title *" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
                   <textarea className={`${field} resize-none`} rows={3} maxLength={600} placeholder="Short description (the AI assistant learns it too)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
                   <div>
@@ -642,7 +642,7 @@ export default function AdminProjects() {
                   </label>
                   <div className="flex gap-3">
                     <button type="submit" className="px-6 py-3 rounded-xl text-sm font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white">{editingId ? "Update project" : "Add project"}</button>
-                    {editingId && <button type="button" onClick={() => { setEditingId(null); setForm(EMPTY); }} className="px-6 py-3 rounded-xl text-sm border border-slate-700 text-slate-300">Cancel edit</button>}
+                    {editingId && <button type="button" onClick={() => { setEditingId(null); setForm(EMPTY); }} className="px-6 py-3 rounded-xl text-sm border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300">Cancel edit</button>}
                   </div>
                 </form>
               </>
@@ -652,13 +652,13 @@ export default function AdminProjects() {
       </div>
 
       {unlocked && (
-        <div className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-800 bg-slate-950/95 backdrop-blur-md">
-          <div className="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
+        <div className="fixed bottom-0 inset-x-0 z-50 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(15,23,42,0.08)] dark:shadow-black/20">
+          <div className="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
             <p className={`text-sm mr-auto ${dirty ? "text-amber-400" : "text-slate-500"}`}>{dirty ? "● Unpublished changes" : "✓ Everything is published"}</p>
-            <button onClick={downloadJson} className="px-3 py-2 rounded-full text-xs border border-slate-700 text-slate-300 hover:border-indigo-500 inline-flex items-center gap-1.5" title="Backup copy of your settings">
+            <button onClick={downloadJson} className="px-3 py-2 rounded-full text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-500 inline-flex items-center gap-1.5" title="Backup copy of your settings">
               <Download className="w-3.5 h-3.5" /> JSON
             </button>
-            {dirty && <button onClick={() => window.location.reload()} className="px-3 py-2 rounded-full text-xs border border-slate-700 text-slate-300 hover:border-red-500/60">Discard</button>}
+            {dirty && <button onClick={() => window.location.reload()} className="px-3 py-2 rounded-full text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-red-500/60">Discard</button>}
             <button onClick={publish} disabled={busy || !dirty} className="px-5 py-2 rounded-full text-sm font-medium bg-gradient-to-r from-purple-600 to-indigo-600 text-white disabled:opacity-40 inline-flex items-center gap-2">
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} Publish to GitHub
             </button>

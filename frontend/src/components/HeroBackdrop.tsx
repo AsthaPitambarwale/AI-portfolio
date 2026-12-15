@@ -1,3 +1,4 @@
+
 import type { ComponentType } from "react";
 import {
   AttentionAnimation,
@@ -37,8 +38,7 @@ const TILES: Tile[] = [
   { x: "46%", y: "88%", w: 118, label: "MLOps", Anim: CycleAnimation, rot: -2, dur: 7, delay: 0.9, className: "hidden xl:block" },
 ];
 
-// small floating "formula / keyword" chips scattered around
-const CHIPS: { t: string; x: string; y: string; delay: number; rot: number }[] = [
+const CHIPS = [
   { t: "y = wx + b", x: "22%", y: "20%", delay: 0.2, rot: -6 },
   { t: "softmax(z)", x: "68%", y: "22%", delay: 1.4, rot: 5 },
   { t: "∇ loss", x: "17%", y: "58%", delay: 2.1, rot: 4 },
@@ -51,7 +51,6 @@ const CHIPS: { t: string; x: string; y: string; delay: number; rot: number }[] =
   { t: "F1 = 2PR/(P+R)", x: "40%", y: "96%", delay: 0.4, rot: -2 },
 ];
 
-// tiny twinkling dots, deterministic so there is no layout jump between renders
 const DOTS = Array.from({ length: 26 }, (_, i) => ({
   x: `${(i * 37 + 11) % 97}%`,
   y: `${(i * 53 + 7) % 95}%`,
@@ -61,47 +60,70 @@ const DOTS = Array.from({ length: 26 }, (_, i) => ({
 
 export function HeroBackdrop() {
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden="true">
-      {/* the filter in index.css (light mode) only touches this inner layer, not the vignette below */}
+    <div
+      className="absolute inset-0 overflow-hidden pointer-events-none select-none"
+      aria-hidden="true"
+    >
       <div className="hero-backdrop absolute inset-0">
-      {/* neural-ish dots */}
-      {DOTS.map((d, i) => (
-        <span
-          key={i}
-          className="absolute rounded-full bg-indigo-400/40 animate-pulse"
-          style={{ left: d.x, top: d.y, width: d.s, height: d.s, animationDuration: `${d.d}s` }}
-        />
-      ))}
+        {/* Floating decorative dots */}
+        {DOTS.map((d, i) => (
+          <span
+            key={i}
+            className="absolute rounded-full bg-indigo-400/40 animate-pulse"
+            style={{
+              left: d.x,
+              top: d.y,
+              width: d.s,
+              height: d.s,
+              animationDuration: `${d.d}s`,
+            }}
+          />
+        ))}
 
-      {/* keyword chips */}
-      {CHIPS.map((c) => (
-        <span
-          key={c.t}
-          className="animate-float-slow absolute hidden md:block font-mono text-[10px] sm:text-xs px-2.5 py-1 rounded-md border border-indigo-500/20 bg-indigo-500/5 text-indigo-300/70"
-          style={{ left: c.x, top: c.y, ["--r" as string]: `${c.rot}deg`, ["--delay" as string]: `${c.delay}s`, ["--d" as string]: "8s" }}
-        >
-          {c.t}
-        </span>
-      ))}
+        {/* Floating formula chips */}
+        {CHIPS.map((c) => (
+          <span
+            key={c.t}
+            className="animate-float-slow absolute hidden md:block rounded-lg border border-indigo-400/20 bg-indigo-500/[0.06] px-3 py-1.5 font-mono text-[10px] sm:text-xs text-indigo-300/80 shadow-sm backdrop-blur-sm dark:border-indigo-500/20 dark:bg-indigo-500/[0.05] dark:text-indigo-300/70"
+            style={{
+              left: c.x,
+              top: c.y,
+              ["--r" as string]: `${c.rot}deg`,
+              ["--delay" as string]: `${c.delay}s`,
+              ["--d" as string]: "8s",
+            }}
+          >
+            {c.t}
+          </span>
+        ))}
 
-      {/* animation tiles */}
-      {TILES.map(({ x, y, w, label, Anim, rot, dur, delay, className }) => (
-        <div
-          key={label}
-          className={`animate-float-slow absolute hidden md:block rounded-2xl border border-indigo-500/20 bg-slate-900/50 backdrop-blur-sm p-2 opacity-75 ${className ?? ""}`}
-          style={{ left: x, top: y, width: w, ["--r" as string]: `${rot}deg`, ["--d" as string]: `${dur}s`, ["--delay" as string]: `${delay}s` }}
-        >
-          <div className="aspect-[3/2]">
-            <Anim />
+        {/* Floating animation tiles */}
+        {TILES.map(({ x, y, w, label, Anim, rot, dur, delay, className }) => (
+          <div
+            key={label}
+            className={`animate-float-slow absolute hidden md:block rounded-2xl border border-indigo-400/20 bg-white/60 p-2.5 shadow-lg shadow-indigo-950/[0.04] backdrop-blur-md opacity-80 transition-colors dark:border-indigo-500/20 dark:bg-slate-900/50 dark:shadow-black/10 ${className ?? ""}`}
+            style={{
+              left: x,
+              top: y,
+              width: w,
+              ["--r" as string]: `${rot}deg`,
+              ["--d" as string]: `${dur}s`,
+              ["--delay" as string]: `${delay}s`,
+            }}
+          >
+            <div className="aspect-[3/2] overflow-hidden rounded-lg">
+              <Anim />
+            </div>
+
+            <p className="mt-2 text-center text-[9px] font-semibold uppercase tracking-widest text-indigo-600/80 dark:text-indigo-300/80">
+              {label}
+            </p>
           </div>
-          <p className="mt-1 text-[9px] uppercase tracking-widest text-indigo-300/80 text-center">{label}</p>
-        </div>
-      ))}
-
+        ))}
       </div>
 
-      {/* soft vignette keeps the centred text readable over the animations */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--color-slate-950)_0%,transparent_58%)] opacity-80" />
+      {/* Center vignette keeps hero text readable */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--color-slate-950)_0%,transparent_62%)] opacity-80" />
     </div>
   );
 }
