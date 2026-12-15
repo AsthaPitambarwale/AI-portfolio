@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Make dark: utilities follow the portfolio theme toggle */
+@custom-variant dark (&:where(html:not(.light), html:not(.light) *));
+
 html {
   scroll-behavior: smooth;
 }
